@@ -3,11 +3,9 @@ using System.Collections.Generic;
 using Android.OS;
 using Android.Views;
 using Android.Widget;
-using AndroidX.Fragment.App;
+using AndroidX.AppCompat.Widget;
 using AndroidX.RecyclerView.Widget;
-using Google.Android.Material.Button;
-using Google.Android.Material.MaterialSwitch;
-using Google.Android.Material.TextField;
+using SyncDroidAndroid.Helpers;
 using SyncDroidAndroid.Models;
 using SyncDroidAndroid.Services;
 
@@ -22,7 +20,7 @@ public class CompanionFragment : AndroidX.Fragment.App.Fragment
 
     private TextView? _txtServerTitle;
     private TextView? _txtServerDesc;
-    private MaterialSwitch? _switchServer;
+    private SwitchCompat? _switchServer;
     private TextView? _txtDeviceNameInfo;
     private TextView? _txtLocalIps;
     private TextView? _txtPairingCode;
@@ -30,13 +28,13 @@ public class CompanionFragment : AndroidX.Fragment.App.Fragment
     private TextView? _txtPcConnectTitle;
     private TextView? _txtPcConnectDesc;
     private TextView? _txtConnectedPcInfo;
-    private MaterialButton? _btnDisconnectPc;
+    private Button? _btnDisconnectPc;
     private TextView? _txtManualIpLabel;
-    private MaterialAutoCompleteTextView? _inputPcEndpoint;
-    private MaterialButton? _btnConnectPc;
+    private AutoCompleteTextView? _inputPcEndpoint;
+    private Button? _btnConnectPc;
 
     private TextView? _txtDiscoveredHeader;
-    private MaterialButton? _btnScanLan;
+    private Button? _btnScanLan;
     private TextView? _txtDiscoveredEmpty;
     private RecyclerView? _recyclerDiscovered;
     private DiscoveredPeersAdapter? _peersAdapter;
@@ -52,7 +50,7 @@ public class CompanionFragment : AndroidX.Fragment.App.Fragment
 
         _txtServerTitle = view.FindViewById<TextView>(Resource.Id.txt_server_card_title);
         _txtServerDesc = view.FindViewById<TextView>(Resource.Id.txt_server_card_desc);
-        _switchServer = view.FindViewById<MaterialSwitch>(Resource.Id.switch_companion_server);
+        _switchServer = view.FindViewById<SwitchCompat>(Resource.Id.switch_companion_server);
         _txtDeviceNameInfo = view.FindViewById<TextView>(Resource.Id.txt_device_name_info);
         _txtLocalIps = view.FindViewById<TextView>(Resource.Id.txt_local_ips);
         _txtPairingCode = view.FindViewById<TextView>(Resource.Id.txt_pairing_code);
@@ -60,13 +58,13 @@ public class CompanionFragment : AndroidX.Fragment.App.Fragment
         _txtPcConnectTitle = view.FindViewById<TextView>(Resource.Id.txt_pc_connect_title);
         _txtPcConnectDesc = view.FindViewById<TextView>(Resource.Id.txt_pc_connect_desc);
         _txtConnectedPcInfo = view.FindViewById<TextView>(Resource.Id.txt_connected_pc_info);
-        _btnDisconnectPc = view.FindViewById<MaterialButton>(Resource.Id.btn_disconnect_pc);
+        _btnDisconnectPc = view.FindViewById<Button>(Resource.Id.btn_disconnect_pc);
         _txtManualIpLabel = view.FindViewById<TextView>(Resource.Id.txt_manual_ip_label);
-        _inputPcEndpoint = view.FindViewById<MaterialAutoCompleteTextView>(Resource.Id.input_pc_endpoint);
-        _btnConnectPc = view.FindViewById<MaterialButton>(Resource.Id.btn_connect_pc);
+        _inputPcEndpoint = view.FindViewById<AutoCompleteTextView>(Resource.Id.input_pc_endpoint);
+        _btnConnectPc = view.FindViewById<Button>(Resource.Id.btn_connect_pc);
 
         _txtDiscoveredHeader = view.FindViewById<TextView>(Resource.Id.txt_discovered_header);
-        _btnScanLan = view.FindViewById<MaterialButton>(Resource.Id.btn_scan_lan);
+        _btnScanLan = view.FindViewById<Button>(Resource.Id.btn_scan_lan);
         _txtDiscoveredEmpty = view.FindViewById<TextView>(Resource.Id.txt_discovered_empty);
         _recyclerDiscovered = view.FindViewById<RecyclerView>(Resource.Id.recycler_discovered_pcs);
 
@@ -79,6 +77,7 @@ public class CompanionFragment : AndroidX.Fragment.App.Fragment
             });
         _recyclerDiscovered!.SetLayoutManager(new LinearLayoutManager(Context));
         _recyclerDiscovered.SetAdapter(_peersAdapter);
+        Sesl6Ui.ConfigureSeslRecyclerView(_recyclerDiscovered, enableGoToTop: false);
 
         var settings = SettingsService.Load();
         if (Context != null)
@@ -286,14 +285,14 @@ public class CompanionFragment : AndroidX.Fragment.App.Fragment
         {
             public TextView Name { get; }
             public TextView Endpoint { get; }
-            public MaterialButton ConnectBtn { get; }
+            public Button ConnectBtn { get; }
             public EventHandler? CurrentClick { get; set; }
 
             public PeerViewHolder(View itemView) : base(itemView)
             {
                 Name = itemView.FindViewById<TextView>(Resource.Id.txt_peer_name)!;
                 Endpoint = itemView.FindViewById<TextView>(Resource.Id.txt_peer_endpoint)!;
-                ConnectBtn = itemView.FindViewById<MaterialButton>(Resource.Id.btn_connect_peer)!;
+                ConnectBtn = itemView.FindViewById<Button>(Resource.Id.btn_connect_peer)!;
             }
         }
     }

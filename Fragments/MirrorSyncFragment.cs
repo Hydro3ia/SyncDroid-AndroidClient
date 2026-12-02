@@ -7,14 +7,8 @@ using Android.Content;
 using Android.OS;
 using Android.Views;
 using Android.Widget;
-using AndroidX.Fragment.App;
+using AndroidX.AppCompat.Widget;
 using AndroidX.RecyclerView.Widget;
-using Google.Android.Material.Button;
-using Google.Android.Material.Card;
-using Google.Android.Material.Dialog;
-using Google.Android.Material.MaterialSwitch;
-using Google.Android.Material.ProgressIndicator;
-using Google.Android.Material.TextField;
 using SyncDroidAndroid.Helpers;
 using SyncDroidAndroid.Services;
 
@@ -25,21 +19,21 @@ public class MirrorSyncFragment : AndroidX.Fragment.App.Fragment
     private bool _isPcToAndroid = true;
     private bool _isMirMode = true;
 
-    private MaterialCardView? _cardPermBanner;
+    private View? _cardPermBanner;
     private TextView? _txtPermTitle;
     private TextView? _txtPermDesc;
-    private MaterialButton? _btnGrantPerm;
+    private Button? _btnGrantPerm;
 
     private LinearLayout? _layoutMirrorRoot;
     private LinearLayout? _layoutMirrorColumns;
     private LinearLayout? _paneMirrorLeft;
     private LinearLayout? _paneMirrorRight;
 
-    private MaterialButtonToggleGroup? _toggleDirection;
-    private MaterialButton? _btnDirPcToAndroid;
-    private MaterialButton? _btnDirAndroidToPc;
-    private MaterialSwitch? _switchMirMode;
-    private MaterialSwitch? _switchKeepSourceFolder;
+    private RadioGroup? _toggleDirection;
+    private RadioButton? _btnDirPcToAndroid;
+    private RadioButton? _btnDirAndroidToPc;
+    private SwitchCompat? _switchMirMode;
+    private SwitchCompat? _switchKeepSourceFolder;
     private TextView? _txtKeepSourceFolderHint;
 
     private LinearLayout? _layoutPathsContainer;
@@ -49,25 +43,25 @@ public class MirrorSyncFragment : AndroidX.Fragment.App.Fragment
 
     private TextView? _txtPcDirLabel;
     private TextView? _badgePcRole;
-    private MaterialAutoCompleteTextView? _inputPcPath;
-    private MaterialButton? _btnBrowsePc;
+    private AutoCompleteTextView? _inputPcPath;
+    private Button? _btnBrowsePc;
 
     private TextView? _txtMirrorBanner;
 
     private TextView? _txtAndroidDirLabel;
     private TextView? _badgeAndroidRole;
-    private MaterialAutoCompleteTextView? _inputAndroidPath;
-    private MaterialButton? _btnBrowseAndroid;
+    private AutoCompleteTextView? _inputAndroidPath;
+    private Button? _btnBrowseAndroid;
 
-    private MaterialButton? _btnStartSync;
-    private MaterialButton? _btnCancelSync;
+    private Button? _btnStartSync;
+    private Button? _btnCancelSync;
     private TextView? _txtSyncStatus;
     private TextView? _txtSyncPercent;
-    private LinearProgressIndicator? _progressSync;
+    private ProgressBar? _progressSync;
 
     private TextView? _txtLogsHeader;
-    private MaterialButton? _btnClearLogs;
-    private MaterialButton? _btnCopyLogs;
+    private Button? _btnClearLogs;
+    private Button? _btnCopyLogs;
     private RecyclerView? _recyclerLogs;
     private LogListAdapter? _logAdapter;
 
@@ -75,21 +69,21 @@ public class MirrorSyncFragment : AndroidX.Fragment.App.Fragment
     {
         var view = inflater.Inflate(Resource.Layout.fragment_mirror_sync, container, false)!;
 
-        _cardPermBanner = view.FindViewById<MaterialCardView>(Resource.Id.card_permission_banner);
+        _cardPermBanner = view.FindViewById<View>(Resource.Id.card_permission_banner);
         _txtPermTitle = view.FindViewById<TextView>(Resource.Id.txt_perm_banner_title);
         _txtPermDesc = view.FindViewById<TextView>(Resource.Id.txt_perm_banner_desc);
-        _btnGrantPerm = view.FindViewById<MaterialButton>(Resource.Id.btn_grant_perm_banner);
+        _btnGrantPerm = view.FindViewById<Button>(Resource.Id.btn_grant_perm_banner);
 
         _layoutMirrorRoot = view.FindViewById<LinearLayout>(Resource.Id.layout_mirror_root);
         _layoutMirrorColumns = view.FindViewById<LinearLayout>(Resource.Id.layout_mirror_columns);
         _paneMirrorLeft = view.FindViewById<LinearLayout>(Resource.Id.pane_mirror_left);
         _paneMirrorRight = view.FindViewById<LinearLayout>(Resource.Id.pane_mirror_right);
 
-        _toggleDirection = view.FindViewById<MaterialButtonToggleGroup>(Resource.Id.toggle_direction);
-        _btnDirPcToAndroid = view.FindViewById<MaterialButton>(Resource.Id.btn_dir_pc_to_android);
-        _btnDirAndroidToPc = view.FindViewById<MaterialButton>(Resource.Id.btn_dir_android_to_pc);
-        _switchMirMode = view.FindViewById<MaterialSwitch>(Resource.Id.switch_mir_mode);
-        _switchKeepSourceFolder = view.FindViewById<MaterialSwitch>(Resource.Id.switch_keep_source_folder);
+        _toggleDirection = view.FindViewById<RadioGroup>(Resource.Id.toggle_direction);
+        _btnDirPcToAndroid = view.FindViewById<RadioButton>(Resource.Id.btn_dir_pc_to_android);
+        _btnDirAndroidToPc = view.FindViewById<RadioButton>(Resource.Id.btn_dir_android_to_pc);
+        _switchMirMode = view.FindViewById<SwitchCompat>(Resource.Id.switch_mir_mode);
+        _switchKeepSourceFolder = view.FindViewById<SwitchCompat>(Resource.Id.switch_keep_source_folder);
         _txtKeepSourceFolderHint = view.FindViewById<TextView>(Resource.Id.txt_keep_source_folder_hint);
 
         _layoutPathsContainer = view.FindViewById<LinearLayout>(Resource.Id.layout_paths_container);
@@ -99,30 +93,31 @@ public class MirrorSyncFragment : AndroidX.Fragment.App.Fragment
 
         _txtPcDirLabel = view.FindViewById<TextView>(Resource.Id.txt_pc_dir_label);
         _badgePcRole = view.FindViewById<TextView>(Resource.Id.badge_pc_role);
-        _inputPcPath = view.FindViewById<MaterialAutoCompleteTextView>(Resource.Id.input_pc_path);
-        _btnBrowsePc = view.FindViewById<MaterialButton>(Resource.Id.btn_browse_pc);
+        _inputPcPath = view.FindViewById<AutoCompleteTextView>(Resource.Id.input_pc_path);
+        _btnBrowsePc = view.FindViewById<Button>(Resource.Id.btn_browse_pc);
 
         _txtMirrorBanner = view.FindViewById<TextView>(Resource.Id.txt_mirror_banner);
 
         _txtAndroidDirLabel = view.FindViewById<TextView>(Resource.Id.txt_android_dir_label);
         _badgeAndroidRole = view.FindViewById<TextView>(Resource.Id.badge_android_role);
-        _inputAndroidPath = view.FindViewById<MaterialAutoCompleteTextView>(Resource.Id.input_android_path);
-        _btnBrowseAndroid = view.FindViewById<MaterialButton>(Resource.Id.btn_browse_android);
+        _inputAndroidPath = view.FindViewById<AutoCompleteTextView>(Resource.Id.input_android_path);
+        _btnBrowseAndroid = view.FindViewById<Button>(Resource.Id.btn_browse_android);
 
-        _btnStartSync = view.FindViewById<MaterialButton>(Resource.Id.btn_start_sync);
-        _btnCancelSync = view.FindViewById<MaterialButton>(Resource.Id.btn_cancel_sync);
+        _btnStartSync = view.FindViewById<Button>(Resource.Id.btn_start_sync);
+        _btnCancelSync = view.FindViewById<Button>(Resource.Id.btn_cancel_sync);
         _txtSyncStatus = view.FindViewById<TextView>(Resource.Id.txt_sync_status);
         _txtSyncPercent = view.FindViewById<TextView>(Resource.Id.txt_sync_percent);
-        _progressSync = view.FindViewById<LinearProgressIndicator>(Resource.Id.progress_sync);
+        _progressSync = view.FindViewById<ProgressBar>(Resource.Id.progress_sync);
 
         _txtLogsHeader = view.FindViewById<TextView>(Resource.Id.txt_logs_header);
-        _btnClearLogs = view.FindViewById<MaterialButton>(Resource.Id.btn_clear_logs);
-        _btnCopyLogs = view.FindViewById<MaterialButton>(Resource.Id.btn_copy_logs);
+        _btnClearLogs = view.FindViewById<Button>(Resource.Id.btn_clear_logs);
+        _btnCopyLogs = view.FindViewById<Button>(Resource.Id.btn_copy_logs);
         _recyclerLogs = view.FindViewById<RecyclerView>(Resource.Id.recycler_logs);
 
         _logAdapter = new LogListAdapter(SyncStateService.Instance.Logs);
         _recyclerLogs!.SetLayoutManager(new LinearLayoutManager(Context));
         _recyclerLogs.SetAdapter(_logAdapter);
+        Sesl6Ui.ConfigureSeslRecyclerView(_recyclerLogs, enableGoToTop: false);
 
         _switchKeepSourceFolder!.Checked = SettingsService.Load().MirKeepSourceFolder;
 
@@ -185,10 +180,9 @@ public class MirrorSyncFragment : AndroidX.Fragment.App.Fragment
             (Activity as MainActivity)?.RequestAllFilesAccessPermission();
         };
 
-        _toggleDirection!.ButtonChecked += (_, _) =>
+        _toggleDirection!.CheckedChange += (_, e) =>
         {
-            int checkedId = _toggleDirection.CheckedButtonId;
-            bool newDir = checkedId == Resource.Id.btn_dir_pc_to_android;
+            bool newDir = e.CheckedId == Resource.Id.btn_dir_pc_to_android;
             if (newDir == _isPcToAndroid) return;
             SaveCurrentPaths();
             _isPcToAndroid = newDir;
@@ -327,7 +321,6 @@ public class MirrorSyncFragment : AndroidX.Fragment.App.Fragment
         _badgeAndroidRole.Text = _isPcToAndroid ? loc.TargetBadge : loc.SourceBadge;
         _txtMirrorBanner!.Text = _isMirMode ? loc.MirrorBannerMir : loc.MirrorBannerMerge;
 
-        // Dynamically reorder Source on top, Divider in middle, Target on bottom (matching SyncDroidWinUI)
         _layoutPathsContainer.RemoveAllViews();
         if (_isPcToAndroid)
         {
@@ -375,7 +368,7 @@ public class MirrorSyncFragment : AndroidX.Fragment.App.Fragment
         string preview = string.Join("\n", tooLongFiles.Take(5).Select(f => $"• {f.RelativePath}"));
         if (tooLongFiles.Count > 5) preview += $"\n... (+{tooLongFiles.Count - 5} more)";
 
-        var builder = new MaterialAlertDialogBuilder(Context);
+        var builder = new AndroidX.AppCompat.App.AlertDialog.Builder(Context);
         builder.SetTitle(loc.T("Filenames Exceeding 255 Bytes Detected", "检测到超过 255 字节的超长文件名", "偵測到超過 255 位元組的超長檔名"));
         builder.SetMessage(loc.T(
             $"Found {tooLongFiles.Count} file(s) with UTF-8 names > 255 bytes:\n{preview}\n\nHow would you like to handle them?",
@@ -487,7 +480,7 @@ public class MirrorSyncFragment : AndroidX.Fragment.App.Fragment
 
         new Handler(Looper.MainLooper!).Post(() =>
         {
-            var builder = new MaterialAlertDialogBuilder(context);
+            var builder = new AndroidX.AppCompat.App.AlertDialog.Builder(context);
             builder.SetTitle(loc.T("Confirm /MIR File Deletion", "确认 /MIR 镜像清理删除", "確認 /MIR 鏡像清理刪除"));
             builder.SetMessage(loc.T(
                 $"Mirror Sync (/MIR) found {deleteCount} extra file(s) in the target directory that do not exist in the source.\n\nDelete these {deleteCount} extra file(s)?",

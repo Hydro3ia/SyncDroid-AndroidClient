@@ -1,91 +1,103 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <style name="Theme.SyncDroid" parent="Theme.Material3.DayNight.NoActionBar">
-    <item name="colorPrimary">@color/md_theme_primary</item>
-    <item name="colorOnPrimary">@color/md_theme_onPrimary</item>
-    <item name="colorPrimaryContainer">@color/md_theme_primaryContainer</item>
-    <item name="colorOnPrimaryContainer">@color/md_theme_onPrimaryContainer</item>
-    <item name="colorSecondary">@color/md_theme_secondary</item>
-    <item name="colorOnSecondary">@color/md_theme_onSecondary</item>
-    <item name="colorSecondaryContainer">@color/md_theme_secondaryContainer</item>
-    <item name="colorOnSecondaryContainer">@color/md_theme_onSecondaryContainer</item>
-    <item name="colorTertiary">@color/md_theme_tertiary</item>
-    <item name="colorOnTertiary">@color/md_theme_onTertiary</item>
-    <item name="colorTertiaryContainer">@color/md_theme_tertiaryContainer</item>
-    <item name="colorOnTertiaryContainer">@color/md_theme_onTertiaryContainer</item>
-    <item name="colorError">@color/md_theme_error</item>
-    <item name="colorOnError">@color/md_theme_onError</item>
-    <item name="colorErrorContainer">@color/md_theme_errorContainer</item>
-    <item name="colorOnErrorContainer">@color/md_theme_onErrorContainer</item>
-    <item name="android:colorBackground">@color/md_theme_background</item>
-    <item name="colorOnBackground">@color/md_theme_onBackground</item>
-    <item name="colorSurface">@color/md_theme_surface</item>
-    <item name="colorOnSurface">@color/md_theme_onSurface</item>
-    <item name="colorSurfaceVariant">@color/md_theme_surfaceVariant</item>
-    <item name="colorOnSurfaceVariant">@color/md_theme_onSurfaceVariant</item>
-    <item name="colorOutline">@color/md_theme_outline</item>
-    <item name="colorOutlineVariant">@color/md_theme_outlineVariant</item>
-    <item name="android:statusBarColor">@android:color/transparent</item>
-    <item name="android:navigationBarColor">@android:color/transparent</item>
-  </style>
+  <!-- Main Application Theme inheriting directly from SESL6 OneUITheme to preserve One UI Color Palette RRO -->
+  <style name="Theme.SyncDroid" parent="OneUITheme" />
 
-  <style name="TextAppearance.SyncDroid.BottomNav" parent="TextAppearance.Material3.LabelMedium">
-    <item name="android:textSize">11sp</item>
-  </style>
-
-  <style name="Widget.SyncDroid.Button.Compact" parent="Widget.Material3.Button">
-    <item name="android:minHeight">36dp</item>
+  <!-- One UI 6 Primary Colored Pill Button -->
+  <style name="Widget.SyncDroid.OneUI.Button.Primary" parent="OneUI.ButtonStyleColored">
+    <item name="android:textAllCaps">false</item>
+    <item name="android:minHeight">42dp</item>
     <item name="android:minWidth">0dp</item>
-    <item name="android:insetTop">0dp</item>
-    <item name="android:insetBottom">0dp</item>
-    <item name="android:paddingTop">6dp</item>
-    <item name="android:paddingBottom">6dp</item>
-    <item name="android:paddingStart">12dp</item>
-    <item name="android:paddingEnd">12dp</item>
+    <item name="android:paddingStart">18dp</item>
+    <item name="android:paddingEnd">18dp</item>
+    <item name="android:paddingTop">9dp</item>
+    <item name="android:paddingBottom">9dp</item>
+    <item name="android:textSize">14sp</item>
+    <item name="android:textStyle">bold</item>
+    <item name="android:textColor">@color/oui_appinfolayout_button_primary_text_color</item>
   </style>
 
-  <style name="Widget.SyncDroid.Button.Tonal.Compact" parent="Widget.Material3.Button.TonalButton">
-    <item name="android:minHeight">36dp</item>
-    <item name="android:minWidth">0dp</item>
-    <item name="android:insetTop">0dp</item>
-    <item name="android:insetBottom">0dp</item>
-    <item name="android:paddingTop">6dp</item>
-    <item name="android:paddingBottom">6dp</item>
-    <item name="android:paddingStart">12dp</item>
-    <item name="android:paddingEnd">12dp</item>
-  </style>
-
-  <style name="Widget.SyncDroid.Button.Outlined.Compact" parent="Widget.Material3.Button.OutlinedButton">
-    <item name="android:minHeight">36dp</item>
-    <item name="android:minWidth">0dp</item>
-    <item name="android:insetTop">0dp</item>
-    <item name="android:insetBottom">0dp</item>
-    <item name="android:paddingTop">6dp</item>
-    <item name="android:paddingBottom">6dp</item>
-    <item name="android:paddingStart">12dp</item>
-    <item name="android:paddingEnd">12dp</item>
-  </style>
-
-  <style name="Widget.SyncDroid.Button.Text.Compact" parent="Widget.Material3.Button.TextButton">
-    <item name="android:minHeight">34dp</item>
-    <item name="android:minWidth">0dp</item>
-    <item name="android:insetTop">0dp</item>
-    <item name="android:insetBottom">0dp</item>
-    <item name="android:paddingTop">4dp</item>
-    <item name="android:paddingBottom">4dp</item>
-    <item name="android:paddingStart">10dp</item>
-    <item name="android:paddingEnd">10dp</item>
-  </style>
-
-  <style name="Widget.SyncDroid.Button.Toggle" parent="Widget.Material3.Button.OutlinedButton">
+  <!-- One UI 6 Secondary Tonal Pill Button -->
+  <style name="Widget.SyncDroid.OneUI.Button.Tonal" parent="OneUI.AppInfoButton">
+    <item name="android:textAllCaps">false</item>
     <item name="android:minHeight">40dp</item>
     <item name="android:minWidth">0dp</item>
-    <item name="android:insetTop">0dp</item>
-    <item name="android:insetBottom">0dp</item>
+    <item name="android:paddingStart">16dp</item>
+    <item name="android:paddingEnd">16dp</item>
+    <item name="android:paddingTop">8dp</item>
+    <item name="android:paddingBottom">8dp</item>
+    <item name="android:textSize">13sp</item>
+  </style>
+
+  <!-- One UI 6 Compact Tonal Pill Button -->
+  <style name="Widget.SyncDroid.OneUI.Button.Tonal.Compact" parent="OneUI.AppInfoButton">
+    <item name="android:textAllCaps">false</item>
+    <item name="android:minHeight">34dp</item>
+    <item name="android:minWidth">0dp</item>
+    <item name="android:paddingStart">12dp</item>
+    <item name="android:paddingEnd">12dp</item>
+    <item name="android:paddingTop">5dp</item>
+    <item name="android:paddingBottom">5dp</item>
+    <item name="android:textSize">12sp</item>
+  </style>
+
+  <!-- One UI 6 Outlined Pill Button -->
+  <style name="Widget.SyncDroid.OneUI.Button.Outline" parent="OneUI.ButtonStyleOutline">
+    <item name="android:textAllCaps">false</item>
+    <item name="android:minHeight">40dp</item>
+    <item name="android:minWidth">0dp</item>
+    <item name="android:paddingStart">16dp</item>
+    <item name="android:paddingEnd">16dp</item>
+    <item name="android:paddingTop">8dp</item>
+    <item name="android:paddingBottom">8dp</item>
+    <item name="android:textSize">13sp</item>
+    <item name="android:textColor">@color/syncdroid_text_primary</item>
+  </style>
+
+  <!-- One UI 6 Transparent / Borderless Text Button -->
+  <style name="Widget.SyncDroid.OneUI.Button.Transparent" parent="OneUI.ButtonStyleTransparent">
+    <item name="android:textAllCaps">false</item>
+    <item name="android:minHeight">34dp</item>
+    <item name="android:minWidth">0dp</item>
+    <item name="android:paddingStart">10dp</item>
+    <item name="android:paddingEnd">10dp</item>
+    <item name="android:paddingTop">4dp</item>
+    <item name="android:paddingBottom">4dp</item>
+    <item name="android:textSize">13sp</item>
+    <item name="android:textColor">?attr/colorPrimary</item>
+  </style>
+
+  <!-- One UI 6 Segmented Pill Option -->
+  <style name="Widget.SyncDroid.OneUI.SegmentButton" parent="Widget.AppCompat.CompoundButton.RadioButton">
+    <item name="android:button">@null</item>
+    <item name="android:gravity">center</item>
+    <item name="android:minHeight">38dp</item>
+    <item name="android:paddingStart">10dp</item>
+    <item name="android:paddingEnd">10dp</item>
     <item name="android:paddingTop">6dp</item>
     <item name="android:paddingBottom">6dp</item>
-    <item name="android:paddingStart">8dp</item>
-    <item name="android:paddingEnd">8dp</item>
+    <item name="android:background">@drawable/bg_oneui_segment_item</item>
+    <item name="android:textColor">@color/selector_oneui_segment_text</item>
+    <item name="android:textSize">13sp</item>
+    <item name="android:textStyle">bold</item>
     <item name="android:maxLines">2</item>
+    <item name="android:ellipsize">end</item>
+  </style>
+
+  <!-- One UI 6 Rounded Input Field -->
+  <style name="Widget.SyncDroid.OneUI.Input" parent="">
+    <item name="android:background">@drawable/bg_oneui_input</item>
+    <item name="android:minHeight">44dp</item>
+    <item name="android:paddingStart">14dp</item>
+    <item name="android:paddingEnd">14dp</item>
+    <item name="android:paddingTop">10dp</item>
+    <item name="android:paddingBottom">10dp</item>
+    <item name="android:textColor">@color/syncdroid_text_primary</item>
+    <item name="android:textColorHint">@color/syncdroid_text_secondary</item>
+    <item name="android:textSize">13sp</item>
+  </style>
+
+  <style name="TextAppearance.SyncDroid.BottomNav" parent="TextAppearance.AppCompat.Caption">
+    <item name="android:textSize">11sp</item>
   </style>
 </resources>

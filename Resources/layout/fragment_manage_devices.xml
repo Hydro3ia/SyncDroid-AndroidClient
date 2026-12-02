@@ -1,151 +1,141 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.core.widget.NestedScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true">
+    android:background="@color/syncdroid_canvas_bg"
+    android:fillViewport="true"
+    android:overScrollMode="always"
+    android:scrollbars="vertical">
 
   <LinearLayout
       android:id="@+id/layout_manage_devices_root"
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
       android:orientation="vertical"
-      android:padding="12dp">
+      android:paddingStart="12dp"
+      android:paddingEnd="12dp"
+      android:paddingTop="8dp"
+      android:paddingBottom="20dp">
 
-    <!-- Header Action Row: Back to Settings + Remove All -->
+    <!-- Header Action Row -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="8dp"
+        android:layout_marginBottom="10dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-      <com.google.android.material.button.MaterialButton
+      <androidx.appcompat.widget.AppCompatButton
           android:id="@+id/btn_back_to_settings"
-          style="@style/Widget.SyncDroid.Button.Outlined.Compact"
+          style="@style/Widget.SyncDroid.OneUI.Button.Outline"
           android:layout_width="wrap_content"
           android:layout_height="wrap_content"
-          android:text="Back to Settings"
-          android:textSize="12sp" />
+          android:text="Back to Settings" />
 
       <View
           android:layout_width="0dp"
           android:layout_height="1dp"
           android:layout_weight="1" />
 
-      <com.google.android.material.button.MaterialButton
+      <androidx.appcompat.widget.AppCompatButton
           android:id="@+id/btn_remove_all_devices"
-          style="@style/Widget.SyncDroid.Button.Tonal.Compact"
+          style="@style/Widget.SyncDroid.OneUI.Button.Tonal.Compact"
           android:layout_width="wrap_content"
           android:layout_height="wrap_content"
-          android:text="Remove All"
-          android:textSize="12sp"
-          app:icon="@drawable/ic_delete" />
-    </LinearLayout>
-
-    <!-- Title + Count Row -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="10dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-      <TextView
-          android:id="@+id/txt_manage_devices_title"
-          android:layout_width="0dp"
-          android:layout_height="wrap_content"
-          android:layout_weight="1"
-          android:text="Manage Authenticated Devices"
-          android:textStyle="bold"
-          android:textSize="16sp" />
-
-      <TextView
-          android:id="@+id/txt_trusted_device_count"
-          android:layout_width="wrap_content"
-          android:layout_height="wrap_content"
-          android:layout_marginStart="8dp"
-          android:background="?attr/colorSecondaryContainer"
-          android:paddingStart="7dp"
-          android:paddingEnd="7dp"
-          android:paddingTop="2dp"
-          android:paddingBottom="2dp"
-          android:fontFamily="monospace"
-          android:text="0"
-          android:textSize="11sp"
-          android:textStyle="bold"
-          android:textColor="?attr/colorOnSecondaryContainer" />
+          android:text="Remove All" />
     </LinearLayout>
 
     <!-- Description Card -->
-    <com.google.android.material.card.MaterialCardView
+    <dev.oneuiproject.oneui.widget.RoundedLinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="10dp"
-        app:cardCornerRadius="14dp"
-        app:cardElevation="0dp"
-        app:strokeWidth="1dp"
-        app:strokeColor="?attr/colorOutlineVariant">
+        android:layout_marginBottom="12dp"
+        android:background="@color/syncdroid_card_bg"
+        android:orientation="vertical"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="16dp">
 
       <LinearLayout
           android:layout_width="match_parent"
           android:layout_height="wrap_content"
           android:gravity="center_vertical"
-          android:orientation="horizontal"
-          android:padding="14dp">
+          android:orientation="horizontal">
 
         <ImageView
-            android:layout_width="24dp"
-            android:layout_height="24dp"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
             android:src="@drawable/ic_shield_check" />
 
         <TextView
-            android:id="@+id/txt_manage_devices_desc"
+            android:id="@+id/txt_manage_devices_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginStart="12dp"
-            android:text="Devices listed below have been confirmed by you."
-            android:textSize="12sp"
-            android:textColor="?attr/colorOnSurfaceVariant" />
-      </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
-
-    <!-- Authenticated Devices List Card -->
-    <com.google.android.material.card.MaterialCardView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:cardCornerRadius="14dp"
-        app:cardElevation="0dp"
-        app:strokeWidth="1dp"
-        app:strokeColor="?attr/colorOutlineVariant">
-
-      <LinearLayout
-          android:layout_width="match_parent"
-          android:layout_height="wrap_content"
-          android:orientation="vertical"
-          android:padding="14dp">
+            android:layout_marginStart="10dp"
+            android:text="Manage Authenticated Devices"
+            android:textColor="@color/syncdroid_text_primary"
+            android:textSize="16sp"
+            android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/txt_trusted_devices_empty"
-            android:layout_width="match_parent"
+            android:id="@+id/txt_trusted_device_count"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="?attr/colorSurfaceVariant"
-            android:gravity="center"
-            android:padding="24dp"
-            android:text="No authenticated devices yet."
-            android:textSize="12sp"
-            android:textColor="?attr/colorOnSurfaceVariant" />
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/recycler_trusted_devices"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:visibility="gone"
-            android:nestedScrollingEnabled="false" />
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_oneui_badge"
+            android:fontFamily="monospace"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:paddingTop="2dp"
+            android:paddingBottom="2dp"
+            android:text="0"
+            android:textColor="@color/syncdroid_badge_text"
+            android:textSize="11sp"
+            android:textStyle="bold" />
       </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
+
+      <TextView
+          android:id="@+id/txt_manage_devices_desc"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="8dp"
+          android:text="Devices listed below have been confirmed by you."
+          android:textColor="@color/syncdroid_text_secondary"
+          android:textSize="12sp" />
+    </dev.oneuiproject.oneui.widget.RoundedLinearLayout>
+
+    <!-- Authenticated Devices List Card -->
+    <dev.oneuiproject.oneui.widget.RoundedLinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/syncdroid_card_bg"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="14dp">
+
+      <TextView
+          android:id="@+id/txt_trusted_devices_empty"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:background="@drawable/bg_oneui_subtle_box"
+          android:gravity="center"
+          android:padding="24dp"
+          android:text="No authenticated devices yet."
+          android:textColor="@color/syncdroid_text_secondary"
+          android:textSize="13sp" />
+
+      <androidx.recyclerview.widget.RecyclerView
+          android:id="@+id/recycler_trusted_devices"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:nestedScrollingEnabled="false"
+          android:visibility="gone" />
+    </dev.oneuiproject.oneui.widget.RoundedLinearLayout>
 
   </LinearLayout>
 </androidx.core.widget.NestedScrollView>

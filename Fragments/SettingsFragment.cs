@@ -3,11 +3,7 @@ using Android.Content;
 using Android.OS;
 using Android.Views;
 using Android.Widget;
-using AndroidX.AppCompat.App;
-using AndroidX.Fragment.App;
-using Google.Android.Material.Button;
-using Google.Android.Material.MaterialSwitch;
-using Google.Android.Material.TextField;
+using AndroidX.AppCompat.Widget;
 using SyncDroidAndroid.Services;
 
 namespace SyncDroidAndroid.Fragments;
@@ -23,36 +19,36 @@ public class SettingsFragment : AndroidX.Fragment.App.Fragment
 
     private TextView? _txtLangTitle;
     private TextView? _txtLangDesc;
-    private MaterialButtonToggleGroup? _toggleLanguage;
+    private RadioGroup? _toggleLanguage;
 
     private TextView? _txtThemeTitle;
     private TextView? _txtThemeDesc;
-    private MaterialButtonToggleGroup? _toggleTheme;
-    private MaterialButton? _btnThemeSystem;
-    private MaterialButton? _btnThemeLight;
-    private MaterialButton? _btnThemeDark;
-    private MaterialSwitch? _switchDynamicColor;
+    private RadioGroup? _toggleTheme;
+    private RadioButton? _btnThemeSystem;
+    private RadioButton? _btnThemeLight;
+    private RadioButton? _btnThemeDark;
+    private SwitchCompat? _switchDynamicColor;
 
     private TextView? _txtTrustedDevicesTitle;
     private TextView? _txtTrustedDevicesDesc;
-    private MaterialButton? _btnManageTrustedDevices;
+    private Button? _btnManageTrustedDevices;
 
     private TextView? _txtPermSectionTitle;
     private TextView? _txtStoragePermStatus;
-    private MaterialButton? _btnGrantStoragePerm;
+    private Button? _btnGrantStoragePerm;
     private TextView? _txtPortLabel;
-    private TextInputEditText? _inputCompanionPort;
-    private MaterialButton? _btnSavePort;
-    private MaterialSwitch? _switchLocalSendEnabled;
-    private MaterialSwitch? _switchConfirmDelete;
-    private MaterialSwitch? _switchCheckLongNames;
-    private MaterialSwitch? _switchAutoCloseReceiver;
+    private EditText? _inputCompanionPort;
+    private Button? _btnSavePort;
+    private SwitchCompat? _switchLocalSendEnabled;
+    private SwitchCompat? _switchConfirmDelete;
+    private SwitchCompat? _switchCheckLongNames;
+    private SwitchCompat? _switchAutoCloseReceiver;
 
     private TextView? _txtAboutTitle;
     private TextView? _txtAboutDesc;
     private TextView? _txtAboutDeveloper;
-    private MaterialButton? _btnGithub;
-    private MaterialButton? _btnPrivacy;
+    private Button? _btnGithub;
+    private Button? _btnPrivacy;
 
     public override View OnCreateView(LayoutInflater inflater, ViewGroup? container, Bundle? savedInstanceState)
     {
@@ -65,36 +61,36 @@ public class SettingsFragment : AndroidX.Fragment.App.Fragment
 
         _txtLangTitle = view.FindViewById<TextView>(Resource.Id.txt_lang_title);
         _txtLangDesc = view.FindViewById<TextView>(Resource.Id.txt_lang_desc);
-        _toggleLanguage = view.FindViewById<MaterialButtonToggleGroup>(Resource.Id.toggle_language);
+        _toggleLanguage = view.FindViewById<RadioGroup>(Resource.Id.toggle_language);
 
         _txtThemeTitle = view.FindViewById<TextView>(Resource.Id.txt_theme_title);
         _txtThemeDesc = view.FindViewById<TextView>(Resource.Id.txt_theme_desc);
-        _toggleTheme = view.FindViewById<MaterialButtonToggleGroup>(Resource.Id.toggle_theme);
-        _btnThemeSystem = view.FindViewById<MaterialButton>(Resource.Id.btn_theme_system);
-        _btnThemeLight = view.FindViewById<MaterialButton>(Resource.Id.btn_theme_light);
-        _btnThemeDark = view.FindViewById<MaterialButton>(Resource.Id.btn_theme_dark);
-        _switchDynamicColor = view.FindViewById<MaterialSwitch>(Resource.Id.switch_dynamic_color);
+        _toggleTheme = view.FindViewById<RadioGroup>(Resource.Id.toggle_theme);
+        _btnThemeSystem = view.FindViewById<RadioButton>(Resource.Id.btn_theme_system);
+        _btnThemeLight = view.FindViewById<RadioButton>(Resource.Id.btn_theme_light);
+        _btnThemeDark = view.FindViewById<RadioButton>(Resource.Id.btn_theme_dark);
+        _switchDynamicColor = view.FindViewById<SwitchCompat>(Resource.Id.switch_dynamic_color);
 
         _txtTrustedDevicesTitle = view.FindViewById<TextView>(Resource.Id.txt_trusted_devices_title);
         _txtTrustedDevicesDesc = view.FindViewById<TextView>(Resource.Id.txt_trusted_devices_desc);
-        _btnManageTrustedDevices = view.FindViewById<MaterialButton>(Resource.Id.btn_manage_trusted_devices);
+        _btnManageTrustedDevices = view.FindViewById<Button>(Resource.Id.btn_manage_trusted_devices);
 
         _txtPermSectionTitle = view.FindViewById<TextView>(Resource.Id.txt_perm_section_title);
         _txtStoragePermStatus = view.FindViewById<TextView>(Resource.Id.txt_storage_perm_status);
-        _btnGrantStoragePerm = view.FindViewById<MaterialButton>(Resource.Id.btn_grant_storage_perm);
+        _btnGrantStoragePerm = view.FindViewById<Button>(Resource.Id.btn_grant_storage_perm);
         _txtPortLabel = view.FindViewById<TextView>(Resource.Id.txt_port_label);
-        _inputCompanionPort = view.FindViewById<TextInputEditText>(Resource.Id.input_companion_port);
-        _btnSavePort = view.FindViewById<MaterialButton>(Resource.Id.btn_save_port);
-        _switchLocalSendEnabled = view.FindViewById<MaterialSwitch>(Resource.Id.switch_localsend_enabled);
-        _switchConfirmDelete = view.FindViewById<MaterialSwitch>(Resource.Id.switch_confirm_delete);
-        _switchCheckLongNames = view.FindViewById<MaterialSwitch>(Resource.Id.switch_check_long_names);
-        _switchAutoCloseReceiver = view.FindViewById<MaterialSwitch>(Resource.Id.switch_auto_close_receiver);
+        _inputCompanionPort = view.FindViewById<EditText>(Resource.Id.input_companion_port);
+        _btnSavePort = view.FindViewById<Button>(Resource.Id.btn_save_port);
+        _switchLocalSendEnabled = view.FindViewById<SwitchCompat>(Resource.Id.switch_localsend_enabled);
+        _switchConfirmDelete = view.FindViewById<SwitchCompat>(Resource.Id.switch_confirm_delete);
+        _switchCheckLongNames = view.FindViewById<SwitchCompat>(Resource.Id.switch_check_long_names);
+        _switchAutoCloseReceiver = view.FindViewById<SwitchCompat>(Resource.Id.switch_auto_close_receiver);
 
         _txtAboutTitle = view.FindViewById<TextView>(Resource.Id.txt_about_title);
         _txtAboutDesc = view.FindViewById<TextView>(Resource.Id.txt_about_desc);
         _txtAboutDeveloper = view.FindViewById<TextView>(Resource.Id.txt_about_developer);
-        _btnGithub = view.FindViewById<MaterialButton>(Resource.Id.btn_github);
-        _btnPrivacy = view.FindViewById<MaterialButton>(Resource.Id.btn_privacy);
+        _btnGithub = view.FindViewById<Button>(Resource.Id.btn_github);
+        _btnPrivacy = view.FindViewById<Button>(Resource.Id.btn_privacy);
 
         LoadSettingsToControls();
         WireEvents();
@@ -163,11 +159,10 @@ public class SettingsFragment : AndroidX.Fragment.App.Fragment
 
     private void WireEvents()
     {
-        _toggleLanguage!.ButtonChecked += (_, _) =>
+        _toggleLanguage!.CheckedChange += (_, e) =>
         {
             if (_suppressEvents) return;
-            int checkedId = _toggleLanguage.CheckedButtonId;
-            string lang = checkedId switch
+            string lang = e.CheckedId switch
             {
                 Resource.Id.btn_lang_zh_cn => "zh-CN",
                 Resource.Id.btn_lang_zh_tw => "zh-TW",
@@ -176,11 +171,10 @@ public class SettingsFragment : AndroidX.Fragment.App.Fragment
             LocalizationService.Instance.CurrentLanguage = lang;
         };
 
-        _toggleTheme!.ButtonChecked += (_, _) =>
+        _toggleTheme!.CheckedChange += (_, e) =>
         {
             if (_suppressEvents) return;
-            int checkedId = _toggleTheme.CheckedButtonId;
-            string mode = checkedId switch
+            string mode = e.CheckedId switch
             {
                 Resource.Id.btn_theme_light => "Light",
                 Resource.Id.btn_theme_dark => "Dark",

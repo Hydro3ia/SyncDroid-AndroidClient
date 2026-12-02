@@ -1,29 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:paddingStart="20dp"
+    android:paddingEnd="20dp"
+    android:paddingTop="18dp"
+    android:paddingBottom="14dp">
 
-  <!-- Header Row -->
+  <!-- Header Title -->
   <TextView
       android:id="@+id/txt_browser_title"
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
       android:text="Browse Storage"
-      android:textStyle="bold"
-      android:textSize="16sp" />
+      android:textColor="@color/syncdroid_text_primary"
+      android:textSize="17sp"
+      android:textStyle="bold" />
 
   <LinearLayout
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
-      android:layout_marginTop="6dp"
+      android:layout_marginTop="10dp"
       android:gravity="center_vertical"
       android:orientation="horizontal">
 
-    <Spinner
+    <androidx.appcompat.widget.AppCompatSpinner
         android:id="@+id/spinner_root_drive"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -35,23 +38,20 @@
         android:layout_height="1dp"
         android:layout_weight="1" />
 
-    <com.google.android.material.button.MaterialButton
+    <androidx.appcompat.widget.AppCompatButton
         android:id="@+id/btn_browser_new_folder"
-        style="@style/Widget.SyncDroid.Button.Tonal.Compact"
+        style="@style/Widget.SyncDroid.OneUI.Button.Tonal.Compact"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="New Folder"
-        android:textSize="11sp"
-        app:icon="@drawable/ic_create_new_folder" />
+        android:text="New Folder" />
 
-    <com.google.android.material.button.MaterialButton
+    <androidx.appcompat.widget.AppCompatButton
         android:id="@+id/btn_browser_refresh"
-        style="@style/Widget.SyncDroid.Button.Text.Compact"
+        style="@style/Widget.SyncDroid.OneUI.Button.Transparent"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="4dp"
-        android:text="Refresh"
-        android:textSize="11sp" />
+        android:layout_marginStart="6dp"
+        android:text="Refresh" />
   </LinearLayout>
 
   <!-- Collapsible New Folder Bar -->
@@ -59,67 +59,74 @@
       android:id="@+id/layout_new_folder_bar"
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
-      android:layout_marginTop="8dp"
-      android:background="?attr/colorSurfaceVariant"
+      android:layout_marginTop="10dp"
+      android:background="@drawable/bg_oneui_subtle_box"
       android:gravity="center_vertical"
       android:orientation="horizontal"
-      android:padding="8dp"
+      android:padding="10dp"
       android:visibility="gone">
 
-    <EditText
+    <androidx.appcompat.widget.AppCompatEditText
         android:id="@+id/input_new_folder_name"
+        style="@style/Widget.SyncDroid.OneUI.Input"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:hint="Enter new folder name..."
         android:inputType="text"
-        android:textSize="13sp" />
+        android:singleLine="true" />
 
-    <com.google.android.material.button.MaterialButton
+    <androidx.appcompat.widget.AppCompatButton
         android:id="@+id/btn_confirm_new_folder"
-        style="@style/Widget.SyncDroid.Button.Compact"
+        style="@style/Widget.SyncDroid.OneUI.Button.Primary"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
-        android:text="Create"
-        android:textSize="12sp" />
+        android:text="Create" />
   </LinearLayout>
 
   <!-- Navigation Bar (Up button + Current Directory) -->
   <LinearLayout
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
-      android:layout_marginTop="8dp"
+      android:layout_marginTop="10dp"
       android:gravity="center_vertical"
       android:orientation="horizontal">
 
-    <com.google.android.material.button.MaterialButton
+    <androidx.appcompat.widget.AppCompatButton
         android:id="@+id/btn_browser_up"
-        style="@style/Widget.SyncDroid.Button.Outlined.Compact"
+        style="@style/Widget.SyncDroid.OneUI.Button.Outline"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:minHeight="34dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="5dp"
+        android:paddingBottom="5dp"
         android:text="⬆ Up (..)"
-        android:textSize="11sp" />
+        android:textSize="12sp" />
 
     <TextView
         android:id="@+id/txt_browser_current_dir"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:layout_marginStart="8dp"
+        android:layout_marginStart="10dp"
+        android:ellipsize="start"
         android:fontFamily="monospace"
-        android:text="/storage/emulated/0"
-        android:textSize="12sp"
         android:singleLine="true"
-        android:ellipsize="start" />
+        android:text="/storage/emulated/0"
+        android:textColor="@color/syncdroid_text_primary"
+        android:textSize="12sp" />
   </LinearLayout>
 
   <!-- Loading Progress Indicator -->
-  <com.google.android.material.progressindicator.LinearProgressIndicator
+  <ProgressBar
       android:id="@+id/progress_browser_loading"
+      style="?android:attr/progressBarStyleHorizontal"
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
-      android:layout_marginTop="6dp"
+      android:layout_marginTop="8dp"
       android:indeterminate="true"
       android:visibility="gone" />
 
@@ -128,9 +135,9 @@
       android:id="@+id/recycler_browser_entries"
       android:layout_width="match_parent"
       android:layout_height="280dp"
-      android:layout_marginTop="8dp"
-      android:background="?attr/colorSurfaceVariant"
-      android:padding="4dp"
+      android:layout_marginTop="10dp"
+      android:background="@drawable/bg_oneui_subtle_box"
+      android:padding="6dp"
       android:scrollbars="vertical" />
 
   <!-- Selected Path Preview -->
@@ -138,17 +145,20 @@
       android:id="@+id/txt_selected_path_label"
       android:layout_width="wrap_content"
       android:layout_height="wrap_content"
-      android:layout_marginTop="8dp"
+      android:layout_marginTop="10dp"
       android:text="Selected Path:"
-      android:textSize="11sp"
-      android:textColor="?attr/colorOnSurfaceVariant" />
+      android:textColor="@color/syncdroid_text_secondary"
+      android:textSize="12sp" />
 
-  <EditText
+  <androidx.appcompat.widget.AppCompatEditText
       android:id="@+id/input_browser_selected_path"
+      style="@style/Widget.SyncDroid.OneUI.Input"
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
+      android:layout_marginTop="4dp"
       android:fontFamily="monospace"
       android:inputType="textUri"
+      android:singleLine="true"
       android:text="/storage/emulated/0"
       android:textSize="12sp" />
 
@@ -156,30 +166,32 @@
       android:id="@+id/txt_browser_error"
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
-      android:textColor="?attr/colorError"
-      android:textSize="11sp"
+      android:layout_marginTop="4dp"
+      android:textColor="@color/syncdroid_error_text"
+      android:textSize="12sp"
       android:visibility="gone" />
 
   <!-- Dialog Action Buttons -->
   <LinearLayout
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
-      android:layout_marginTop="10dp"
+      android:layout_marginTop="14dp"
       android:gravity="end"
       android:orientation="horizontal">
 
-    <com.google.android.material.button.MaterialButton
+    <androidx.appcompat.widget.AppCompatButton
         android:id="@+id/btn_browser_cancel"
-        style="@style/Widget.Material3.Button.TextButton"
+        style="@style/Widget.SyncDroid.OneUI.Button.Transparent"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Cancel" />
 
-    <com.google.android.material.button.MaterialButton
+    <androidx.appcompat.widget.AppCompatButton
         android:id="@+id/btn_browser_select"
+        style="@style/Widget.SyncDroid.OneUI.Button.Primary"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
+        android:layout_marginStart="10dp"
         android:text="Select Folder" />
   </LinearLayout>
 

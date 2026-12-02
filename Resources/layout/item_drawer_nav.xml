@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/drawer_item_root"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="14dp"
+    android:layout_marginEnd="14dp"
+    android:layout_marginTop="4dp"
+    android:layout_marginBottom="4dp"
+    android:background="@drawable/bg_oneui_drawer_item_selector">
+
+  <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:background="@drawable/bg_oneui_drawer_item_ripple"
+      android:gravity="center_vertical"
+      android:minHeight="46dp"
+      android:orientation="horizontal"
+      android:paddingStart="11dp"
+      android:paddingEnd="11dp"
+      android:paddingTop="10dp"
+      android:paddingBottom="10dp">
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/drawer_item_icon"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:scaleType="fitCenter"
+        app:tint="@color/oui_primary_text_color" />
+
+    <TextView
+        android:id="@+id/drawer_item_title"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:layout_marginStart="14dp"
+        android:ellipsize="end"
+        android:singleLine="true"
+        android:textColor="@color/oui_primary_text_color"
+        android:textSize="16sp" />
+  </LinearLayout>
+</FrameLayout>

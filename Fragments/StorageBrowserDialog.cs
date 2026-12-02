@@ -7,9 +7,7 @@ using Android.Content;
 using Android.Views;
 using Android.Widget;
 using AndroidX.RecyclerView.Widget;
-using Google.Android.Material.Button;
-using Google.Android.Material.Dialog;
-using Google.Android.Material.ProgressIndicator;
+using SyncDroidAndroid.Helpers;
 using SyncDroidAndroid.Models;
 using SyncDroidAndroid.Services;
 
@@ -28,20 +26,20 @@ public static class StorageBrowserDialog
         var view = LayoutInflater.From(context)!.Inflate(Resource.Layout.dialog_storage_browser, null)!;
 
         var txtTitle = view.FindViewById<TextView>(Resource.Id.txt_browser_title)!;
-        var btnNewFolder = view.FindViewById<MaterialButton>(Resource.Id.btn_browser_new_folder)!;
-        var btnRefresh = view.FindViewById<MaterialButton>(Resource.Id.btn_browser_refresh)!;
+        var btnNewFolder = view.FindViewById<Button>(Resource.Id.btn_browser_new_folder)!;
+        var btnRefresh = view.FindViewById<Button>(Resource.Id.btn_browser_refresh)!;
         var layoutNewFolderBar = view.FindViewById<LinearLayout>(Resource.Id.layout_new_folder_bar)!;
         var inputNewFolderName = view.FindViewById<EditText>(Resource.Id.input_new_folder_name)!;
-        var btnConfirmNewFolder = view.FindViewById<MaterialButton>(Resource.Id.btn_confirm_new_folder)!;
-        var btnUp = view.FindViewById<MaterialButton>(Resource.Id.btn_browser_up)!;
+        var btnConfirmNewFolder = view.FindViewById<Button>(Resource.Id.btn_confirm_new_folder)!;
+        var btnUp = view.FindViewById<Button>(Resource.Id.btn_browser_up)!;
         var txtCurrentDir = view.FindViewById<TextView>(Resource.Id.txt_browser_current_dir)!;
-        var progressLoading = view.FindViewById<LinearProgressIndicator>(Resource.Id.progress_browser_loading)!;
+        var progressLoading = view.FindViewById<ProgressBar>(Resource.Id.progress_browser_loading)!;
         var recyclerEntries = view.FindViewById<RecyclerView>(Resource.Id.recycler_browser_entries)!;
         var txtSelectedLabel = view.FindViewById<TextView>(Resource.Id.txt_selected_path_label)!;
         var inputSelectedPath = view.FindViewById<EditText>(Resource.Id.input_browser_selected_path)!;
         var txtError = view.FindViewById<TextView>(Resource.Id.txt_browser_error)!;
-        var btnCancel = view.FindViewById<MaterialButton>(Resource.Id.btn_browser_cancel)!;
-        var btnSelect = view.FindViewById<MaterialButton>(Resource.Id.btn_browser_select)!;
+        var btnCancel = view.FindViewById<Button>(Resource.Id.btn_browser_cancel)!;
+        var btnSelect = view.FindViewById<Button>(Resource.Id.btn_browser_select)!;
         var spinnerRoot = view.FindViewById<Spinner>(Resource.Id.spinner_root_drive)!;
 
         txtTitle.Text = isRemotePc ? loc.BrowserRemotePcTitle : loc.BrowserLocalTitle;
@@ -59,7 +57,6 @@ public static class StorageBrowserDialog
             ? (isRemotePc ? @"C:\" : "/storage/emulated/0")
             : initialPath.Trim();
 
-        // If initialPath points to a file, start in its parent directory
         if (!isRemotePc && File.Exists(currentDir))
         {
             currentDir = Path.GetDirectoryName(currentDir)?.Replace('\\', '/') ?? "/storage/emulated/0";
@@ -102,7 +99,7 @@ public static class StorageBrowserDialog
 
         inputSelectedPath.Text = currentDir;
 
-        var dialogBuilder = new MaterialAlertDialogBuilder(context);
+        var dialogBuilder = new AndroidX.AppCompat.App.AlertDialog.Builder(context);
         dialogBuilder.SetView(view);
         var dialog = dialogBuilder.Create()!;
 
@@ -162,7 +159,6 @@ public static class StorageBrowserDialog
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested)
             {
-                // Superseded by a newer navigation request or dialog dismissed
             }
             catch (Exception ex)
             {
@@ -197,6 +193,7 @@ public static class StorageBrowserDialog
 
         recyclerEntries.SetLayoutManager(new LinearLayoutManager(context));
         recyclerEntries.SetAdapter(adapter);
+        Sesl6Ui.ConfigureSeslRecyclerView(recyclerEntries, enableGoToTop: false);
 
         btnUp.Click += (_, _) =>
         {

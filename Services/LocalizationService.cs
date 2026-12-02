@@ -198,12 +198,12 @@ public class LocalizationService : ObservableObject
     // Settings Tab & Manage Authenticated Devices Page
     public string LanguageSectionTitle => T("Language / 语言", "界面语言 (Language)", "介面語言 (Language)");
     public string LanguageSectionDesc => T("Select display language for the application interface (instant switch)", "选择应用界面的显示语言（即时生效）", "選擇應用介面的顯示語言（即時生效）");
-    public string ThemeSectionTitle => T("Appearance & Material Design 3", "外观与 Material Design 3 主题", "外觀與 Material Design 3 主題");
-    public string ThemeSectionDesc => T("Configure light/dark mode and Material You dynamic wallpaper colors", "设置深浅色模式及 Android 12+ 壁纸动态取色 (Material You)", "設定深淺色模式及 Android 12+ 桌布動態取色 (Material You)");
+    public string ThemeSectionTitle => T("Appearance & One UI Theme", "外观与 One UI 主题", "外觀與 One UI 主題");
+    public string ThemeSectionDesc => T("Configure light/dark mode, Samsung Color Palette RRO, and Android 12+ Monet colors", "设置深浅色模式、三星 One UI 调色板与 Android 12+ 动态取色", "設定深淺色模式、三星 One UI 調色盤與 Android 12+ 動態取色");
     public string ThemeSystem => T("System", "跟随系统", "跟隨系統");
     public string ThemeLight => T("Light", "浅色", "淺色");
     public string ThemeDark => T("Dark", "深色", "深色");
-    public string DynamicColorSwitch => T("Material You Dynamic Color (Android 12+)", "启用 Material You 系统壁纸动态取色", "啟用 Material You 系統桌布動態取色");
+    public string DynamicColorSwitch => T("Dynamic Wallpaper Color (Monet / Color Palette)", "启用动态壁纸取色 (Monet / One UI 调色板)", "啟用動態桌布取色 (Monet / One UI 調色盤)");
     public string TrustedDevicesSectionTitle => T("Authenticated Devices Management", "已认证设备管理", "已認證裝置管理");
     public string TrustedDevicesSectionDesc => T(
         "View and manage SyncDroid and LocalSend devices that have been confirmed and authenticated on first connection",
@@ -239,9 +239,9 @@ public class LocalizationService : ObservableObject
         "離開軟體時自動關閉接收端（返回時自動重啟，傳輸中不關閉）");
     public string AboutSectionTitle => T("About This App", "关于此应用", "關於此應用程式");
     public string AboutAppDescription => T(
-        "SyncDroid for Android is a Material Design 3 wireless companion, CJK-safe folder mirror (/MIR), and LocalSend-compatible file transfer client.",
-        "SyncDroid Android 端是基于 Material Design 3 打造的无线伴侣应用，支持双向 /MIR 镜像同步、单文件/文件夹自由直传及 LocalSend 协议互通。",
-        "SyncDroid Android 端是基於 Material Design 3 打造的無線伴侶應用，支援雙向 /MIR 鏡像同步、單檔案/資料夾自由直傳及 LocalSend 協議互通。");
+        "SyncDroid for Android is a One UI 6 (SESL6) wireless companion, CJK-safe folder mirror (/MIR), and LocalSend-compatible file transfer client.",
+        "SyncDroid Android 端是基于 One UI 6 (SESL6) 打造的无线伴侣应用，支持双向 /MIR 镜像同步、单文件/文件夹自由直传及 LocalSend 协议互通。",
+        "SyncDroid Android 端是基於 One UI 6 (SESL6) 打造的無線伴侶應用，支援雙向 /MIR 鏡像同步、單檔案/資料夾自由直傳及 LocalSend 協議互通。");
     public string AboutDeveloperInfo => T(
         "Developer: Yiren Li  •  Open Source under MIT License",
         "开发者：Yiren Li  •  基于 MIT 协议开源",

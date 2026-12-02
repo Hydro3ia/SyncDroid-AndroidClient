@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -15,12 +16,10 @@ using AndroidX.Activity;
 using AndroidX.AppCompat.App;
 using AndroidX.Core.App;
 using AndroidX.Core.Content;
+using AndroidX.RecyclerView.Widget;
 using Google.Android.Material.BottomNavigation;
-using Google.Android.Material.Card;
-using Google.Android.Material.Color;
-using Google.Android.Material.Dialog;
-using Google.Android.Material.NavigationRail;
 using SyncDroidAndroid.Fragments;
+using SyncDroidAndroid.Helpers;
 using SyncDroidAndroid.Models;
 using SyncDroidAndroid.Services;
 
@@ -32,21 +31,23 @@ namespace SyncDroidAndroid;
     MainLauncher = true,
     Exported = true,
     LaunchMode = LaunchMode.SingleTop,
-    ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.SmallestScreenSize | ConfigChanges.ScreenLayout | ConfigChanges.KeyboardHidden | ConfigChanges.Density)]
+    ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.ScreenLayout | ConfigChanges.KeyboardHidden | ConfigChanges.Density)]
+[MetaData("com.sec.android.app.launcher.icon_theme", Value = "themeColor")]
 [IntentFilter(
     new[] { Intent.ActionSend, Intent.ActionSendMultiple },
     Categories = new[] { Intent.CategoryDefault },
     DataMimeType = "*/*")]
 public class MainActivity : AppCompatActivity
 {
-    private TextView? _txtAppSubtitle;
-    private MaterialCardView? _cardConnectionPill;
+    private View? _navDrawerLayout;
+    private LinearLayout? _cardConnectionPill;
     private View? _viewStatusDot;
     private TextView? _txtConnectionPill;
+    private RecyclerView? _drawerRecycler;
+    private DrawerNavAdapter? _drawerAdapter;
     private BottomNavigationView? _bottomNav;
-    private NavigationRailView? _navRail;
-    private View? _dividerNavRail;
     private FrameLayout? _fragmentContainer;
+
     private bool _syncingNavSelection;
     private int _currentTabItemId = Resource.Id.nav_mirror_sync;
     private bool _inManageDevicesSubPage;
@@ -54,33 +55,37 @@ public class MainActivity : AppCompatActivity
     private AndroidX.AppCompat.App.AlertDialog? _activeIncomingConfirmDialog;
     private TaskCompletionSource<bool>? _activeSyncDroidConfirmTcs;
 
+    private readonly List<DrawerNavItem> _drawerItems = new();
+
     protected override void OnCreate(Bundle? savedInstanceState)
     {
         var settings = SettingsService.Load();
         ApplyThemeMode(settings.ThemeMode);
-        if (settings.UseDynamicColor)
-        {
-            DynamicColors.ApplyToActivityIfAvailable(this);
-        }
+        Sesl6Ui.ApplyMonetIfAppropriate(this, settings.UseDynamicColor);
 
         base.OnCreate(savedInstanceState);
         SetContentView(Resource.Layout.activity_main);
 
-        _txtAppSubtitle = FindViewById<TextView>(Resource.Id.txt_app_subtitle);
-        _cardConnectionPill = FindViewById<MaterialCardView>(Resource.Id.card_connection_pill);
+        _navDrawerLayout = FindViewById<View>(Resource.Id.nav_drawer_layout);
+        _cardConnectionPill = FindViewById<LinearLayout>(Resource.Id.card_connection_pill);
         _viewStatusDot = FindViewById<View>(Resource.Id.view_status_dot);
         _txtConnectionPill = FindViewById<TextView>(Resource.Id.txt_connection_pill);
+        _drawerRecycler = FindViewById<RecyclerView>(Resource.Id.drawer_list_view);
         _bottomNav = FindViewById<BottomNavigationView>(Resource.Id.bottom_navigation);
-        _navRail = FindViewById<NavigationRailView>(Resource.Id.navigation_rail);
-        _dividerNavRail = FindViewById<View>(Resource.Id.divider_nav_rail);
         _fragmentContainer = FindViewById<FrameLayout>(Resource.Id.fragment_container);
 
         _manageDevicesBackCallback = new ManageDevicesBackCallback(this);
         OnBackPressedDispatcher.AddCallback(this, _manageDevicesBackCallback);
 
+        SetupDrawerNavigation();
+
         _cardConnectionPill!.Click += (_, _) =>
         {
             SelectNavigationItem(Resource.Id.nav_companion);
+            if (!Sesl6Ui.IsLargeScreenMode(_navDrawerLayout))
+            {
+                Sesl6Ui.SetDrawerOpen(_navDrawerLayout, false, true);
+            }
         };
 
         _bottomNav!.ItemSelected += (_, e) =>
@@ -88,14 +93,6 @@ public class MainActivity : AppCompatActivity
             if (_syncingNavSelection) return;
             SelectNavigationItem(e.Item.ItemId, forceSwitch: _inManageDevicesSubPage);
         };
-
-        _navRail!.ItemSelected += (_, e) =>
-        {
-            if (_syncingNavSelection) return;
-            SelectNavigationItem(e.Item.ItemId, forceSwitch: _inManageDevicesSubPage);
-        };
-
-        _bottomNav.LayoutChange += (_, _) => UpdateFragmentContainerBottomMargin();
 
         CompanionNetworkService.Instance.ConfirmFirstTimeDeviceAsync = ConfirmFirstTimeSyncDroidDeviceOnUiAsync;
         SyncStateService.Instance.IncomingTransferSessionStarted += OnIncomingTransferSessionStarted;
@@ -111,7 +108,7 @@ public class MainActivity : AppCompatActivity
 
         ResponsiveWindowService.Instance.RecomputeWindowMetrics(this);
         ApplyAdaptiveShellLayout(ResponsiveWindowService.Instance.CurrentState);
-        ApplyTopAndBottomBarLocalization();
+        ApplyNavigationLocalization();
         UpdateConnectionPillUi();
 
         if (savedInstanceState == null)
@@ -120,6 +117,57 @@ public class MainActivity : AppCompatActivity
         }
 
         HandleIncomingShareIntent(Intent);
+    }
+
+    private void SetupDrawerNavigation()
+    {
+        BuildDrawerItems();
+        _drawerAdapter = new DrawerNavAdapter(_drawerItems, itemId =>
+        {
+            SelectNavigationItem(itemId, forceSwitch: _inManageDevicesSubPage);
+            if (!Sesl6Ui.IsLargeScreenMode(_navDrawerLayout))
+            {
+                Sesl6Ui.SetDrawerOpen(_navDrawerLayout, false, true);
+            }
+        });
+        _drawerRecycler!.SetLayoutManager(new LinearLayoutManager(this));
+        _drawerRecycler.SetAdapter(_drawerAdapter);
+        _drawerRecycler.SetItemAnimator(null);
+        Sesl6Ui.ConfigureSeslRecyclerView(_drawerRecycler, enableGoToTop: false, fillBottom: false);
+        Sesl6Ui.SetupNavRailBehavior(
+            _navDrawerLayout,
+            _cardConnectionPill,
+            _txtConnectionPill,
+            _drawerRecycler,
+            Resource.Id.drawer_item_title,
+            preferredWidthDp: 1200,
+            minSideMarginDp: 16);
+
+        // Quick Settings header button inside One UI Drawer
+        var settingsIcon = ContextCompat.GetDrawable(this, Resource.Drawable.ic_settings);
+        Sesl6Ui.SetHeaderButton(
+            _navDrawerLayout,
+            settingsIcon,
+            LocalizationService.Instance.NavSettings,
+            new Sesl6Ui.ActionClickListener(() =>
+            {
+                SelectNavigationItem(Resource.Id.nav_settings);
+                if (!Sesl6Ui.IsLargeScreenMode(_navDrawerLayout))
+                {
+                    Sesl6Ui.SetDrawerOpen(_navDrawerLayout, false, true);
+                }
+            }));
+    }
+
+    private void BuildDrawerItems()
+    {
+        var loc = LocalizationService.Instance;
+        _drawerItems.Clear();
+        _drawerItems.Add(new DrawerNavItem(Resource.Id.nav_mirror_sync, Resource.Drawable.ic_sync, loc.NavMirrorSync));
+        _drawerItems.Add(new DrawerNavItem(Resource.Id.nav_file_transfer, Resource.Drawable.ic_swap_horiz, loc.NavFileTransfer));
+        _drawerItems.Add(new DrawerNavItem(Resource.Id.nav_receive, Resource.Drawable.ic_download, loc.NavReceive));
+        _drawerItems.Add(new DrawerNavItem(Resource.Id.nav_companion, Resource.Drawable.ic_devices, loc.NavCompanion));
+        _drawerItems.Add(new DrawerNavItem(Resource.Id.nav_settings, Resource.Drawable.ic_settings, loc.NavSettings));
     }
 
     protected override void OnDestroy()
@@ -156,10 +204,7 @@ public class MainActivity : AppCompatActivity
         {
             var settings = SettingsService.Load();
             if (!settings.AutoCloseReceiverOnLeave) return;
-
-            // Keep background transfers alive: only close the receiver while idle.
             if (SyncStateService.Instance.IsBusy) return;
-
             if (!CompanionNetworkService.Instance.IsServerRunning && !LocalSendService.Instance.IsRunning)
                 return;
 
@@ -283,7 +328,7 @@ public class MainActivity : AppCompatActivity
             args.Files.Count,
             filePreviewText);
 
-        var builder = new MaterialAlertDialogBuilder(this);
+        var builder = new AndroidX.AppCompat.App.AlertDialog.Builder(this);
         builder.SetTitle(loc.FirstTimeLocalSendReceiveTitle);
         builder.SetMessage(msg);
         builder.SetCancelable(true);
@@ -325,7 +370,7 @@ public class MainActivity : AppCompatActivity
             catch { }
 
             var loc = LocalizationService.Instance;
-            var builder = new MaterialAlertDialogBuilder(this);
+            var builder = new AndroidX.AppCompat.App.AlertDialog.Builder(this);
             builder.SetTitle(loc.FirstTimeConnectDialogTitle);
             builder.SetMessage(string.Format(loc.FirstTimeSyncDroidConnectMessage, deviceName, ipOrEndpoint));
             builder.SetCancelable(false);
@@ -349,6 +394,10 @@ public class MainActivity : AppCompatActivity
         _inManageDevicesSubPage = true;
         if (_manageDevicesBackCallback != null) _manageDevicesBackCallback.Enabled = true;
 
+        var loc = LocalizationService.Instance;
+        Sesl6Ui.SetTitle(_navDrawerLayout, loc.ManageDevicesPageTitle);
+        Sesl6Ui.SetNavigationAsBack(_navDrawerLayout, true, new Sesl6Ui.ActionClickListener(ShowSettingsFragment));
+
         SupportFragmentManager
             .BeginTransaction()
             .Replace(Resource.Id.fragment_container, new ManageDevicesFragment())
@@ -359,6 +408,7 @@ public class MainActivity : AppCompatActivity
     {
         _inManageDevicesSubPage = false;
         if (_manageDevicesBackCallback != null) _manageDevicesBackCallback.Enabled = false;
+        Sesl6Ui.SetNavigationAsBack(_navDrawerLayout, false);
         SelectNavigationItem(Resource.Id.nav_settings, forceSwitch: true);
     }
 
@@ -368,17 +418,17 @@ public class MainActivity : AppCompatActivity
         _currentTabItemId = itemId;
         _inManageDevicesSubPage = false;
         if (_manageDevicesBackCallback != null) _manageDevicesBackCallback.Enabled = false;
+        Sesl6Ui.SetNavigationAsBack(_navDrawerLayout, false);
 
         _syncingNavSelection = true;
         if (_bottomNav != null && _bottomNav.SelectedItemId != itemId)
         {
             _bottomNav.SelectedItemId = itemId;
         }
-        if (_navRail != null && _navRail.SelectedItemId != itemId)
-        {
-            _navRail.SelectedItemId = itemId;
-        }
+        _drawerAdapter?.SetSelectedItemId(itemId);
         _syncingNavSelection = false;
+
+        UpdateAppBarTitleForCurrentTab();
 
         if (changed)
         {
@@ -386,33 +436,32 @@ public class MainActivity : AppCompatActivity
         }
     }
 
+    private void UpdateAppBarTitleForCurrentTab()
+    {
+        var loc = LocalizationService.Instance;
+        if (_inManageDevicesSubPage)
+        {
+            Sesl6Ui.SetTitle(_navDrawerLayout, loc.ManageDevicesPageTitle);
+            return;
+        }
+
+        string tabTitle = _currentTabItemId switch
+        {
+            Resource.Id.nav_file_transfer => loc.NavFileTransfer,
+            Resource.Id.nav_receive => loc.NavReceive,
+            Resource.Id.nav_companion => loc.NavCompanion,
+            Resource.Id.nav_settings => loc.NavSettings,
+            _ => loc.NavMirrorSync
+        };
+
+        Sesl6Ui.SetTitle(_navDrawerLayout, tabTitle, tabTitle);
+    }
+
     private void ApplyAdaptiveShellLayout(AdaptiveWindowState state)
     {
-        if (_bottomNav == null || _navRail == null || _fragmentContainer == null) return;
-
-        float density = Resources?.DisplayMetrics?.Density ?? 1f;
-        bool useRail = state.UseNavigationRail;
-
-        _navRail.Visibility = useRail ? ViewStates.Visible : ViewStates.Gone;
-        if (_dividerNavRail != null)
-        {
-            _dividerNavRail.Visibility = useRail ? ViewStates.Visible : ViewStates.Gone;
-        }
-        _bottomNav.Visibility = useRail ? ViewStates.Gone : ViewStates.Visible;
-
-        UpdateFragmentContainerBottomMargin();
-        ConfigureNavigationLabels();
-
-        if (_txtConnectionPill != null)
-        {
-            int maxPillWidthDp = state.WidthSizeClass switch
-            {
-                WindowWidthSizeClass.Expanded => 320,
-                WindowWidthSizeClass.Medium => 240,
-                _ => 145
-            };
-            _txtConnectionPill.SetMaxWidth((int)Math.Round(maxPillWidthDp * density));
-        }
+        if (_bottomNav == null) return;
+        bool isLargeScreen = Sesl6Ui.IsLargeScreenMode(_navDrawerLayout) || state.UseNavigationRail;
+        _bottomNav.Visibility = isLargeScreen ? ViewStates.Gone : ViewStates.Visible;
     }
 
     private void SwitchTab(int itemId)
@@ -494,14 +543,7 @@ public class MainActivity : AppCompatActivity
         {
             var intent = new Intent(this, typeof(SyncForegroundService));
             intent.SetAction(SyncForegroundService.ActionStartService);
-            if (Build.VERSION.SdkInt >= BuildVersionCodes.O)
-            {
-                StartForegroundService(intent);
-            }
-            else
-            {
-                StartService(intent);
-            }
+            StartForegroundService(intent);
         }
         catch { }
     }
@@ -525,7 +567,7 @@ public class MainActivity : AppCompatActivity
 
         try
         {
-            var uris = new System.Collections.Generic.List<Android.Net.Uri>();
+            var uris = new List<Android.Net.Uri>();
 
             if (action == Intent.ActionSend)
             {
@@ -629,9 +671,7 @@ public class MainActivity : AppCompatActivity
         var net = CompanionNetworkService.Instance;
         var loc = LocalizationService.Instance;
 
-        if (_txtConnectionPill == null || _viewStatusDot == null) return;
-
-        if (_viewStatusDot.Background is GradientDrawable gd)
+        if (_viewStatusDot?.Background is GradientDrawable gd)
         {
             int colorRes = net.ConnectedPeer != null
                 ? Resource.Color.status_online
@@ -639,31 +679,37 @@ public class MainActivity : AppCompatActivity
             gd.SetColor(ContextCompat.GetColor(this, colorRes));
         }
 
+        string statusText;
         if (net.ConnectedPeer != null)
         {
             string badge = net.ConnectedPeer.ProtocolType == PeerProtocolType.LocalSend ? "[LocalSend] " : "";
-            _txtConnectionPill.Text = $"{loc.ConnectedToPcPrefix}{badge}{net.ConnectedPeer.DeviceName}";
+            statusText = $"{loc.ConnectedToPcPrefix}{badge}{net.ConnectedPeer.DeviceName}";
         }
         else if (net.IsServerRunning)
         {
-            _txtConnectionPill.Text = $"{loc.ServerListeningPill} :{net.ListeningPort}";
+            statusText = $"{loc.ServerListeningPill} :{net.ListeningPort}";
         }
         else
         {
-            _txtConnectionPill.Text = loc.NoPcConnectedPill;
+            statusText = loc.NoPcConnectedPill;
         }
+
+        if (_txtConnectionPill != null) _txtConnectionPill.Text = statusText;
+        Sesl6Ui.SetSubtitle(_navDrawerLayout, statusText);
     }
 
     private void OnLanguageChanged(object? sender, EventArgs e)
     {
-        ApplyTopAndBottomBarLocalization();
+        ApplyNavigationLocalization();
         UpdateConnectionPillUi();
     }
 
-    private void ApplyTopAndBottomBarLocalization()
+    private void ApplyNavigationLocalization()
     {
         var loc = LocalizationService.Instance;
-        if (_txtAppSubtitle != null) _txtAppSubtitle.Text = loc.AppSubtitle;
+
+        BuildDrawerItems();
+        _drawerAdapter?.NotifyDataSetChanged();
 
         if (_bottomNav != null)
         {
@@ -675,83 +721,7 @@ public class MainActivity : AppCompatActivity
             menu.FindItem(Resource.Id.nav_settings)?.SetTitle(loc.NavSettings);
         }
 
-        if (_navRail != null)
-        {
-            var railMenu = _navRail.Menu;
-            railMenu.FindItem(Resource.Id.nav_mirror_sync)?.SetTitle(loc.NavMirrorSync);
-            railMenu.FindItem(Resource.Id.nav_file_transfer)?.SetTitle(loc.NavFileTransfer);
-            railMenu.FindItem(Resource.Id.nav_receive)?.SetTitle(loc.NavReceive);
-            railMenu.FindItem(Resource.Id.nav_companion)?.SetTitle(loc.NavCompanion);
-            railMenu.FindItem(Resource.Id.nav_settings)?.SetTitle(loc.NavSettings);
-        }
-
-        ConfigureNavigationLabels();
-    }
-
-    private void UpdateFragmentContainerBottomMargin()
-    {
-        if (_bottomNav == null || _fragmentContainer == null) return;
-        bool useRail = ResponsiveWindowService.Instance.CurrentState.UseNavigationRail;
-        if (_fragmentContainer.LayoutParameters is LinearLayout.LayoutParams lp)
-        {
-            float density = Resources?.DisplayMetrics?.Density ?? 1f;
-            int bottomMargin = useRail
-                ? 0
-                : (_bottomNav.Height > 0 ? _bottomNav.Height : (int)Math.Round(76 * density));
-            if (lp.BottomMargin != bottomMargin)
-            {
-                lp.BottomMargin = bottomMargin;
-                _fragmentContainer.LayoutParameters = lp;
-            }
-        }
-    }
-
-    private void ConfigureNavigationLabels()
-    {
-        _bottomNav?.Post(() =>
-        {
-            if (_bottomNav != null)
-            {
-                ConfigureNavTextViews(_bottomNav);
-                UpdateFragmentContainerBottomMargin();
-            }
-        });
-        _navRail?.Post(() =>
-        {
-            if (_navRail != null)
-            {
-                ConfigureNavTextViews(_navRail);
-            }
-        });
-    }
-
-    private static void ConfigureNavTextViews(View view)
-    {
-        if (view is TextView tv)
-        {
-            tv.SetSingleLine(false);
-            tv.SetMaxLines(2);
-            tv.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
-            tv.Gravity = GravityFlags.CenterHorizontal | GravityFlags.Top;
-            tv.TextAlignment = Android.Views.TextAlignment.Center;
-            if (tv.Parent is View parentView && parentView.LayoutParameters is ViewGroup.MarginLayoutParams mlp)
-            {
-                if (mlp.MarginStart != 0 || mlp.MarginEnd != 0)
-                {
-                    mlp.MarginStart = 0;
-                    mlp.MarginEnd = 0;
-                    parentView.LayoutParameters = mlp;
-                }
-            }
-        }
-        else if (view is ViewGroup vg)
-        {
-            for (int i = 0; i < vg.ChildCount; i++)
-            {
-                var child = vg.GetChildAt(i);
-                if (child != null) ConfigureNavTextViews(child);
-            }
-        }
+        UpdateAppBarTitleForCurrentTab();
     }
 
     private sealed class ManageDevicesBackCallback : OnBackPressedCallback
@@ -766,6 +736,67 @@ public class MainActivity : AppCompatActivity
         public override void HandleOnBackPressed()
         {
             _activity.ShowSettingsFragment();
+        }
+    }
+
+    private sealed record DrawerNavItem(int ItemId, int IconResId, string Title);
+
+    private sealed class DrawerNavAdapter : RecyclerView.Adapter
+    {
+        private readonly List<DrawerNavItem> _items;
+        private readonly Action<int> _onSelect;
+        private int _selectedId = Resource.Id.nav_mirror_sync;
+
+        public DrawerNavAdapter(List<DrawerNavItem> items, Action<int> onSelect)
+        {
+            _items = items;
+            _onSelect = onSelect;
+        }
+
+        public void SetSelectedItemId(int itemId)
+        {
+            if (_selectedId == itemId) return;
+            _selectedId = itemId;
+            NotifyDataSetChanged();
+        }
+
+        public override int ItemCount => _items.Count;
+
+        public override RecyclerView.ViewHolder OnCreateViewHolder(ViewGroup parent, int viewType)
+        {
+            var v = LayoutInflater.From(parent.Context)!.Inflate(Resource.Layout.item_drawer_nav, parent, false)!;
+            return new NavViewHolder(v);
+        }
+
+        public override void OnBindViewHolder(RecyclerView.ViewHolder holder, int position)
+        {
+            var vh = (NavViewHolder)holder;
+            var item = _items[position];
+            bool selected = item.ItemId == _selectedId;
+
+            vh.Icon.SetImageResource(item.IconResId);
+            vh.Title.Text = item.Title;
+            vh.Title.SetTypeface(null, selected ? Android.Graphics.TypefaceStyle.Bold : Android.Graphics.TypefaceStyle.Normal);
+            vh.Root.Selected = selected;
+
+            vh.Root.Click -= vh.CurrentClick;
+            vh.CurrentClick = (_, _) => _onSelect(item.ItemId);
+            vh.Root.Click += vh.CurrentClick;
+        }
+
+        private sealed class NavViewHolder : RecyclerView.ViewHolder
+        {
+            public View Root { get; }
+            public ImageView Icon { get; }
+            public TextView Title { get; }
+            public EventHandler? CurrentClick { get; set; }
+
+            public NavViewHolder(View itemView) : base(itemView)
+            {
+                Root = itemView.FindViewById<View>(Resource.Id.drawer_item_root)!;
+                Icon = itemView.FindViewById<ImageView>(Resource.Id.drawer_item_icon)!;
+                Title = itemView.FindViewById<TextView>(Resource.Id.drawer_item_title)!;
+            }
         }
     }
 }

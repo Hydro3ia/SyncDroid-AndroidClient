@@ -1,25 +1,27 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0-android</TargetFramework>
-    <SupportedOSPlatformVersion>26.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion>31.0</SupportedOSPlatformVersion>
     <OutputType>Exe</OutputType>
     <RootNamespace>SyncDroidAndroid</RootNamespace>
     <AssemblyName>SyncDroidAndroid</AssemblyName>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationId>com.syncdroid.client</ApplicationId>
-    <ApplicationVersion>3</ApplicationVersion>
-    <ApplicationDisplayVersion>0.2.1.0 beta</ApplicationDisplayVersion>
+    <ApplicationVersion>4</ApplicationVersion>
+    <ApplicationDisplayVersion>0.3.0.0-sesl6</ApplicationDisplayVersion>
     <AndroidStoreUncompressedFileExtensions />
     <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
     <AndroidPackageFormat>apk</AndroidPackageFormat>
     <LatestSupportedJavaVersion>25.99.0</LatestSupportedJavaVersion>
     <PublishTrimmed>false</PublishTrimmed>
     <RunAOTCompilation>false</RunAOTCompilation>
+    <Sesl6MavenRepo Condition=" '$(Sesl6MavenRepo)' == '' ">$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\SESL6\maven'))</Sesl6MavenRepo>
   </PropertyGroup>
 
   <ItemGroup>
     <Compile Remove="make_fg.cs" />
+    <AndroidJavaSource Include="Java\**\*.java" />
   </ItemGroup>
 
   <ItemGroup>
@@ -28,4 +30,48 @@
     <PackageReference Include="Xamarin.AndroidX.Window.WindowJava" Version="1.3.0.3" />
     <PackageReference Include="Xamarin.Google.Android.Material" Version="1.12.0.2" />
   </ItemGroup>
+
+  <!-- Replace stock AndroidX / Material AARs with local offline One UI 6 (SESL6) AARs -->
+  <Target Name="_ReplaceStockAndroidXWithSesl6"
+          AfterTargets="_ResolveAars"
+          BeforeTargets="_ResolveLibraryProjectImports;_UpdateAndroidResgen;_DesignTimeBuild">
+    <ItemGroup>
+      <_StockAarsToRemove Include="@(AndroidAarLibrary)"
+                          Condition="
+                            '%(AndroidAarLibrary.Filename)%(AndroidAarLibrary.Extension)' == 'androidx.appcompat.appcompat.aar' or
+                            '%(AndroidAarLibrary.Filename)%(AndroidAarLibrary.Extension)' == 'androidx.core.core.aar' or
+                            '%(AndroidAarLibrary.Filename)%(AndroidAarLibrary.Extension)' == 'androidx.core.core-ktx.aar' or
+                            '%(AndroidAarLibrary.Filename)%(AndroidAarLibrary.Extension)' == 'androidx.customview.customview.aar' or
+                            '%(AndroidAarLibrary.Filename)%(AndroidAarLibrary.Extension)' == 'androidx.coordinatorlayout.coordinatorlayout.aar' or
+                            '%(AndroidAarLibrary.Filename)%(AndroidAarLibrary.Extension)' == 'androidx.drawerlayout.drawerlayout.aar' or
+                            '%(AndroidAarLibrary.Filename)%(AndroidAarLibrary.Extension)' == 'androidx.fragment.fragment.aar' or
+                            '%(AndroidAarLibrary.Filename)%(AndroidAarLibrary.Extension)' == 'androidx.recyclerview.recyclerview.aar' or
+                            '%(AndroidAarLibrary.Filename)%(AndroidAarLibrary.Extension)' == 'androidx.viewpager.viewpager.aar' or
+                            '%(AndroidAarLibrary.Filename)%(AndroidAarLibrary.Extension)' == 'androidx.viewpager2.viewpager2.aar' or
+                            '%(AndroidAarLibrary.Filename)%(AndroidAarLibrary.Extension)' == 'androidx.swiperefreshlayout.swiperefreshlayout.aar' or
+                            '%(AndroidAarLibrary.Filename)%(AndroidAarLibrary.Extension)' == 'androidx.slidingpanelayout.slidingpanelayout.aar' or
+                            '%(AndroidAarLibrary.Filename)%(AndroidAarLibrary.Extension)' == 'androidx.preference.preference.aar' or
+                            '%(AndroidAarLibrary.Filename)%(AndroidAarLibrary.Extension)' == 'com.google.android.material.material.aar'" />
+      <AndroidAarLibrary Remove="@(_StockAarsToRemove)" />
+
+      <AndroidAarLibrary Include="$(Sesl6MavenRepo)\io\github\tribalfs\oneui-design\0.6.3+oneui6\oneui-design-0.6.3+oneui6.aar" AndroidXSkipAndroidXMigration="true" />
+      <AndroidAarLibrary Include="$(Sesl6MavenRepo)\sesl\com\google\android\material\material\1.12.0+1.0.23-sesl6+rev3\material-1.12.0+1.0.23-sesl6+rev3.aar" AndroidXSkipAndroidXMigration="true" />
+      <AndroidAarLibrary Include="$(Sesl6MavenRepo)\sesl\androidx\appcompat\appcompat\1.7.0+1.0.34-sesl6+rev8\appcompat-1.7.0+1.0.34-sesl6+rev8.aar" AndroidXSkipAndroidXMigration="true" />
+      <AndroidAarLibrary Include="$(Sesl6MavenRepo)\sesl\androidx\core\core\1.15.0+1.0.11-sesl6+rev0\core-1.15.0+1.0.11-sesl6+rev0.aar" AndroidXSkipAndroidXMigration="true" />
+      <AndroidAarLibrary Include="$(Sesl6MavenRepo)\sesl\androidx\core\core-ktx\1.15.0+1.0.0-sesl6+rev0\core-ktx-1.15.0+1.0.0-sesl6+rev0.aar" AndroidXSkipAndroidXMigration="true" />
+      <AndroidAarLibrary Include="$(Sesl6MavenRepo)\sesl\androidx\customview\customview\1.2.0-alpha02+1.0.1-sesl6+rev0\customview-1.2.0-alpha02+1.0.1-sesl6+rev0.aar" AndroidXSkipAndroidXMigration="true" />
+      <AndroidAarLibrary Include="$(Sesl6MavenRepo)\sesl\androidx\coordinatorlayout\coordinatorlayout\1.3.0-alpha03+1.0.0-sesl6+rev0\coordinatorlayout-1.3.0-alpha03+1.0.0-sesl6+rev0.aar" AndroidXSkipAndroidXMigration="true" />
+      <AndroidAarLibrary Include="$(Sesl6MavenRepo)\sesl\androidx\drawerlayout\drawerlayout\1.2.0+1.0.1-sesl6+rev3\drawerlayout-1.2.0+1.0.1-sesl6+rev3.aar" AndroidXSkipAndroidXMigration="true" />
+      <AndroidAarLibrary Include="$(Sesl6MavenRepo)\sesl\androidx\fragment\fragment\1.8.6+1.0.0-sesl6+rev0\fragment-1.8.6+1.0.0-sesl6+rev0.aar" AndroidXSkipAndroidXMigration="true" />
+      <AndroidAarLibrary Include="$(Sesl6MavenRepo)\sesl\androidx\recyclerview\recyclerview\1.4.0+1.0.21-sesl6+rev0\recyclerview-1.4.0+1.0.21-sesl6+rev0.aar" AndroidXSkipAndroidXMigration="true" />
+      <AndroidAarLibrary Include="$(Sesl6MavenRepo)\sesl\androidx\viewpager\viewpager\1.1.0-rc01+1.0.0-sesl6+rev0\viewpager-1.1.0-rc01+1.0.0-sesl6+rev0.aar" AndroidXSkipAndroidXMigration="true" />
+      <AndroidAarLibrary Include="$(Sesl6MavenRepo)\sesl\androidx\viewpager2\viewpager2\1.1.0+1.0.0-sesl6+rev0\viewpager2-1.1.0+1.0.0-sesl6+rev0.aar" AndroidXSkipAndroidXMigration="true" />
+      <AndroidAarLibrary Include="$(Sesl6MavenRepo)\sesl\androidx\slidingpanelayout\slidingpanelayout\1.2.0+1.0.2-sesl6+rev7\slidingpanelayout-1.2.0+1.0.2-sesl6+rev7.aar" AndroidXSkipAndroidXMigration="true" />
+      <AndroidAarLibrary Include="$(Sesl6MavenRepo)\sesl\androidx\swiperefreshlayout\swiperefreshlayout\1.2.0-alpha01+1.0.0-sesl6+rev0\swiperefreshlayout-1.2.0-alpha01+1.0.0-sesl6+rev0.aar" AndroidXSkipAndroidXMigration="true" />
+      <AndroidAarLibrary Include="$(Sesl6MavenRepo)\sesl\androidx\preference\preference\1.2.1+1.0.4-sesl6+rev3\preference-1.2.1+1.0.4-sesl6+rev3.aar" AndroidXSkipAndroidXMigration="true" />
+      <AndroidAarLibrary Include="$(Sesl6MavenRepo)\sesl\androidx\indexscroll\indexscroll\1.0.3+1.0.3-sesl6+rev5\indexscroll-1.0.3+1.0.3-sesl6+rev5.aar" AndroidXSkipAndroidXMigration="true" />
+      <AndroidAarLibrary Include="$(Sesl6MavenRepo)\sesl\androidx\picker\picker-basic\1.0.17+1.0.17-sesl6+rev2\picker-basic-1.0.17+1.0.17-sesl6+rev2.aar" AndroidXSkipAndroidXMigration="true" />
+      <AndroidAarLibrary Include="$(Sesl6MavenRepo)\sesl\androidx\apppickerview\apppickerview\1.0.1+1.0.1-sesl6+rev3\apppickerview-1.0.1+1.0.1-sesl6+rev3.aar" AndroidXSkipAndroidXMigration="true" />
+    </ItemGroup>
+  </Target>
 </Project>

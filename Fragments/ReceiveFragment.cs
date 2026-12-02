@@ -5,11 +5,8 @@ using Android.Content;
 using Android.OS;
 using Android.Views;
 using Android.Widget;
-using AndroidX.Fragment.App;
 using AndroidX.RecyclerView.Widget;
-using Google.Android.Material.Button;
-using Google.Android.Material.Card;
-using Google.Android.Material.ProgressIndicator;
+using SyncDroidAndroid.Helpers;
 using SyncDroidAndroid.Models;
 using SyncDroidAndroid.Services;
 
@@ -25,30 +22,30 @@ public class ReceiveFragment : AndroidX.Fragment.App.Fragment
     private TextView? _txtSenderLabel;
     private TextView? _txtSenderDevice;
     private TextView? _badgeProtocol;
-    private MaterialButton? _btnOpenFolder;
+    private Button? _btnOpenFolder;
 
     private TextView? _txtSaveDirLabel;
     private TextView? _txtSaveDir;
 
-    private MaterialCardView? _cardPendingConfirmBanner;
+    private View? _cardPendingConfirmBanner;
     private TextView? _txtPendingConfirmBanner;
-    private MaterialButton? _btnAcceptBanner;
-    private MaterialButton? _btnDeclineBanner;
+    private Button? _btnAcceptBanner;
+    private Button? _btnDeclineBanner;
 
     private TextView? _txtFilesHeader;
     private TextView? _txtFileCount;
-    private MaterialButton? _btnClearList;
+    private Button? _btnClearList;
     private TextView? _txtEmptyHint;
     private RecyclerView? _recyclerReceivedFiles;
     private ReceivedFilesAdapter? _filesAdapter;
 
     private TextView? _txtReceiveStatus;
     private TextView? _txtReceivePercent;
-    private LinearProgressIndicator? _progressReceive;
+    private ProgressBar? _progressReceive;
 
     private TextView? _txtLogsHeader;
-    private MaterialButton? _btnClearLogs;
-    private MaterialButton? _btnCopyLogs;
+    private Button? _btnClearLogs;
+    private Button? _btnCopyLogs;
     private RecyclerView? _recyclerLogs;
     private LogListAdapter? _logAdapter;
 
@@ -64,38 +61,40 @@ public class ReceiveFragment : AndroidX.Fragment.App.Fragment
         _txtSenderLabel = view.FindViewById<TextView>(Resource.Id.txt_receive_sender_label);
         _txtSenderDevice = view.FindViewById<TextView>(Resource.Id.txt_receive_sender_device);
         _badgeProtocol = view.FindViewById<TextView>(Resource.Id.badge_receive_protocol);
-        _btnOpenFolder = view.FindViewById<MaterialButton>(Resource.Id.btn_open_receive_folder);
+        _btnOpenFolder = view.FindViewById<Button>(Resource.Id.btn_open_receive_folder);
 
         _txtSaveDirLabel = view.FindViewById<TextView>(Resource.Id.txt_receive_save_dir_label);
         _txtSaveDir = view.FindViewById<TextView>(Resource.Id.txt_receive_save_dir);
 
-        _cardPendingConfirmBanner = view.FindViewById<MaterialCardView>(Resource.Id.card_pending_confirm_banner);
+        _cardPendingConfirmBanner = view.FindViewById<View>(Resource.Id.card_pending_confirm_banner);
         _txtPendingConfirmBanner = view.FindViewById<TextView>(Resource.Id.txt_pending_confirm_banner);
-        _btnAcceptBanner = view.FindViewById<MaterialButton>(Resource.Id.btn_accept_transfer_banner);
-        _btnDeclineBanner = view.FindViewById<MaterialButton>(Resource.Id.btn_decline_transfer_banner);
+        _btnAcceptBanner = view.FindViewById<Button>(Resource.Id.btn_accept_transfer_banner);
+        _btnDeclineBanner = view.FindViewById<Button>(Resource.Id.btn_decline_transfer_banner);
 
         _txtFilesHeader = view.FindViewById<TextView>(Resource.Id.txt_receive_files_header);
         _txtFileCount = view.FindViewById<TextView>(Resource.Id.txt_receive_file_count);
-        _btnClearList = view.FindViewById<MaterialButton>(Resource.Id.btn_clear_receive_list);
+        _btnClearList = view.FindViewById<Button>(Resource.Id.btn_clear_receive_list);
         _txtEmptyHint = view.FindViewById<TextView>(Resource.Id.txt_receive_empty_hint);
         _recyclerReceivedFiles = view.FindViewById<RecyclerView>(Resource.Id.recycler_received_files);
 
         _txtReceiveStatus = view.FindViewById<TextView>(Resource.Id.txt_receive_status);
         _txtReceivePercent = view.FindViewById<TextView>(Resource.Id.txt_receive_percent);
-        _progressReceive = view.FindViewById<LinearProgressIndicator>(Resource.Id.progress_receive);
+        _progressReceive = view.FindViewById<ProgressBar>(Resource.Id.progress_receive);
 
         _txtLogsHeader = view.FindViewById<TextView>(Resource.Id.txt_receive_logs_header);
-        _btnClearLogs = view.FindViewById<MaterialButton>(Resource.Id.btn_receive_clear_logs);
-        _btnCopyLogs = view.FindViewById<MaterialButton>(Resource.Id.btn_receive_copy_logs);
+        _btnClearLogs = view.FindViewById<Button>(Resource.Id.btn_receive_clear_logs);
+        _btnCopyLogs = view.FindViewById<Button>(Resource.Id.btn_receive_copy_logs);
         _recyclerLogs = view.FindViewById<RecyclerView>(Resource.Id.recycler_receive_logs);
 
         _filesAdapter = new ReceivedFilesAdapter(SyncStateService.Instance.ReceivedFiles);
         _recyclerReceivedFiles!.SetLayoutManager(new LinearLayoutManager(Context));
         _recyclerReceivedFiles.SetAdapter(_filesAdapter);
+        Sesl6Ui.ConfigureSeslRecyclerView(_recyclerReceivedFiles, enableGoToTop: false);
 
         _logAdapter = new LogListAdapter(SyncStateService.Instance.Logs);
         _recyclerLogs!.SetLayoutManager(new LinearLayoutManager(Context));
         _recyclerLogs.SetAdapter(_logAdapter);
+        Sesl6Ui.ConfigureSeslRecyclerView(_recyclerLogs, enableGoToTop: false);
 
         WireEvents();
         ApplyLocalization();

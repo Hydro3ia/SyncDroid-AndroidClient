@@ -6,11 +6,8 @@ using System.Threading.Tasks;
 using Android.OS;
 using Android.Views;
 using Android.Widget;
-using AndroidX.Fragment.App;
 using AndroidX.RecyclerView.Widget;
-using Google.Android.Material.Button;
-using Google.Android.Material.ProgressIndicator;
-using Google.Android.Material.TextField;
+using SyncDroidAndroid.Helpers;
 using SyncDroidAndroid.Models;
 using SyncDroidAndroid.Services;
 
@@ -28,33 +25,33 @@ public class FileTransferFragment : AndroidX.Fragment.App.Fragment
 
     private TextView? _txtModeTitle;
     private TextView? _txtModeDesc;
-    private MaterialButtonToggleGroup? _toggleTransferDir;
-    private MaterialButton? _btnTxAndroidToPc;
-    private MaterialButton? _btnTxPcToAndroid;
+    private RadioGroup? _toggleTransferDir;
+    private RadioButton? _btnTxAndroidToPc;
+    private RadioButton? _btnTxPcToAndroid;
 
     private TextView? _txtConflictLabel;
-    private MaterialButtonToggleGroup? _toggleConflictPolicy;
-    private MaterialButton? _btnConflictSkip;
-    private MaterialButton? _btnConflictOverwrite;
-    private MaterialButton? _btnConflictRename;
+    private RadioGroup? _toggleConflictPolicy;
+    private RadioButton? _btnConflictSkip;
+    private RadioButton? _btnConflictOverwrite;
+    private RadioButton? _btnConflictRename;
 
     private TextView? _txtQueueHeader;
-    private MaterialButton? _btnClearQueue;
-    private MaterialButton? _btnAddFile;
-    private MaterialButton? _btnAddFolder;
+    private Button? _btnClearQueue;
+    private Button? _btnAddFile;
+    private Button? _btnAddFolder;
     private TextView? _txtQueueEmpty;
     private RecyclerView? _recyclerQueue;
     private QueueListAdapter? _queueAdapter;
 
     private TextView? _txtTargetLabel;
-    private MaterialAutoCompleteTextView? _inputTargetPath;
-    private MaterialButton? _btnBrowseTarget;
+    private AutoCompleteTextView? _inputTargetPath;
+    private Button? _btnBrowseTarget;
 
-    private MaterialButton? _btnStartTransfer;
-    private MaterialButton? _btnCancelTransfer;
+    private Button? _btnStartTransfer;
+    private Button? _btnCancelTransfer;
     private TextView? _txtTxStatus;
     private TextView? _txtTxPercent;
-    private LinearProgressIndicator? _progressTransfer;
+    private ProgressBar? _progressTransfer;
 
     public override View OnCreateView(LayoutInflater inflater, ViewGroup? container, Bundle? savedInstanceState)
     {
@@ -67,38 +64,39 @@ public class FileTransferFragment : AndroidX.Fragment.App.Fragment
 
         _txtModeTitle = view.FindViewById<TextView>(Resource.Id.txt_tx_mode_title);
         _txtModeDesc = view.FindViewById<TextView>(Resource.Id.txt_tx_mode_desc);
-        _toggleTransferDir = view.FindViewById<MaterialButtonToggleGroup>(Resource.Id.toggle_transfer_dir);
-        _btnTxAndroidToPc = view.FindViewById<MaterialButton>(Resource.Id.btn_tx_android_to_pc);
-        _btnTxPcToAndroid = view.FindViewById<MaterialButton>(Resource.Id.btn_tx_pc_to_android);
+        _toggleTransferDir = view.FindViewById<RadioGroup>(Resource.Id.toggle_transfer_dir);
+        _btnTxAndroidToPc = view.FindViewById<RadioButton>(Resource.Id.btn_tx_android_to_pc);
+        _btnTxPcToAndroid = view.FindViewById<RadioButton>(Resource.Id.btn_tx_pc_to_android);
 
         _txtConflictLabel = view.FindViewById<TextView>(Resource.Id.txt_conflict_label);
-        _toggleConflictPolicy = view.FindViewById<MaterialButtonToggleGroup>(Resource.Id.toggle_conflict_policy);
-        _btnConflictSkip = view.FindViewById<MaterialButton>(Resource.Id.btn_conflict_skip);
-        _btnConflictOverwrite = view.FindViewById<MaterialButton>(Resource.Id.btn_conflict_overwrite);
-        _btnConflictRename = view.FindViewById<MaterialButton>(Resource.Id.btn_conflict_rename);
+        _toggleConflictPolicy = view.FindViewById<RadioGroup>(Resource.Id.toggle_conflict_policy);
+        _btnConflictSkip = view.FindViewById<RadioButton>(Resource.Id.btn_conflict_skip);
+        _btnConflictOverwrite = view.FindViewById<RadioButton>(Resource.Id.btn_conflict_overwrite);
+        _btnConflictRename = view.FindViewById<RadioButton>(Resource.Id.btn_conflict_rename);
 
         _txtQueueHeader = view.FindViewById<TextView>(Resource.Id.txt_queue_header);
-        _btnClearQueue = view.FindViewById<MaterialButton>(Resource.Id.btn_clear_queue);
-        _btnAddFile = view.FindViewById<MaterialButton>(Resource.Id.btn_add_file);
-        _btnAddFolder = view.FindViewById<MaterialButton>(Resource.Id.btn_add_folder);
+        _btnClearQueue = view.FindViewById<Button>(Resource.Id.btn_clear_queue);
+        _btnAddFile = view.FindViewById<Button>(Resource.Id.btn_add_file);
+        _btnAddFolder = view.FindViewById<Button>(Resource.Id.btn_add_folder);
         _txtQueueEmpty = view.FindViewById<TextView>(Resource.Id.txt_queue_empty);
         _recyclerQueue = view.FindViewById<RecyclerView>(Resource.Id.recycler_transfer_queue);
 
         _txtTargetLabel = view.FindViewById<TextView>(Resource.Id.txt_tx_target_label);
-        _inputTargetPath = view.FindViewById<MaterialAutoCompleteTextView>(Resource.Id.input_tx_target_path);
-        _btnBrowseTarget = view.FindViewById<MaterialButton>(Resource.Id.btn_browse_tx_target);
+        _inputTargetPath = view.FindViewById<AutoCompleteTextView>(Resource.Id.input_tx_target_path);
+        _btnBrowseTarget = view.FindViewById<Button>(Resource.Id.btn_browse_tx_target);
 
-        _btnStartTransfer = view.FindViewById<MaterialButton>(Resource.Id.btn_start_transfer);
-        _btnCancelTransfer = view.FindViewById<MaterialButton>(Resource.Id.btn_cancel_transfer);
+        _btnStartTransfer = view.FindViewById<Button>(Resource.Id.btn_start_transfer);
+        _btnCancelTransfer = view.FindViewById<Button>(Resource.Id.btn_cancel_transfer);
         _txtTxStatus = view.FindViewById<TextView>(Resource.Id.txt_tx_status);
         _txtTxPercent = view.FindViewById<TextView>(Resource.Id.txt_tx_percent);
-        _progressTransfer = view.FindViewById<LinearProgressIndicator>(Resource.Id.progress_transfer);
+        _progressTransfer = view.FindViewById<ProgressBar>(Resource.Id.progress_transfer);
 
         _queueAdapter = new QueueListAdapter(
             SyncStateService.Instance.TransferQueue,
             idx => SyncStateService.Instance.RemoveFromQueueAt(idx));
         _recyclerQueue!.SetLayoutManager(new LinearLayoutManager(Context));
         _recyclerQueue.SetAdapter(_queueAdapter);
+        Sesl6Ui.ConfigureSeslRecyclerView(_recyclerQueue, enableGoToTop: false);
 
         WireEvents();
         ApplyLocalization();
@@ -157,10 +155,9 @@ public class FileTransferFragment : AndroidX.Fragment.App.Fragment
 
     private void WireEvents()
     {
-        _toggleTransferDir!.ButtonChecked += (_, _) =>
+        _toggleTransferDir!.CheckedChange += (_, e) =>
         {
-            int checkedId = _toggleTransferDir.CheckedButtonId;
-            bool newDir = checkedId == Resource.Id.btn_tx_android_to_pc;
+            bool newDir = e.CheckedId == Resource.Id.btn_tx_android_to_pc;
             if (newDir == _isAndroidToPc) return;
             SaveTargetPathForDirection();
             _isAndroidToPc = newDir;
@@ -169,14 +166,13 @@ public class FileTransferFragment : AndroidX.Fragment.App.Fragment
             ApplyLocalization();
         };
 
-        _toggleConflictPolicy!.ButtonChecked += (_, _) =>
+        _toggleConflictPolicy!.CheckedChange += (_, e) =>
         {
-            int checkedId = _toggleConflictPolicy.CheckedButtonId;
-            if (checkedId == Resource.Id.btn_conflict_skip)
+            if (e.CheckedId == Resource.Id.btn_conflict_skip)
                 _conflictPolicy = ConflictPolicy.SkipIdenticalSize;
-            else if (checkedId == Resource.Id.btn_conflict_overwrite)
+            else if (e.CheckedId == Resource.Id.btn_conflict_overwrite)
                 _conflictPolicy = ConflictPolicy.Overwrite;
-            else if (checkedId == Resource.Id.btn_conflict_rename)
+            else if (e.CheckedId == Resource.Id.btn_conflict_rename)
                 _conflictPolicy = ConflictPolicy.KeepBothRename;
         };
 
@@ -452,7 +448,7 @@ public class FileTransferFragment : AndroidX.Fragment.App.Fragment
             public ImageView Icon { get; }
             public TextView Name { get; }
             public TextView Meta { get; }
-            public MaterialButton RemoveBtn { get; }
+            public Button RemoveBtn { get; }
             public EventHandler? CurrentClick { get; set; }
 
             public QueueViewHolder(View itemView) : base(itemView)
@@ -460,7 +456,7 @@ public class FileTransferFragment : AndroidX.Fragment.App.Fragment
                 Icon = itemView.FindViewById<ImageView>(Resource.Id.img_queue_icon)!;
                 Name = itemView.FindViewById<TextView>(Resource.Id.txt_queue_name)!;
                 Meta = itemView.FindViewById<TextView>(Resource.Id.txt_queue_meta)!;
-                RemoveBtn = itemView.FindViewById<MaterialButton>(Resource.Id.btn_remove_queue_item)!;
+                RemoveBtn = itemView.FindViewById<Button>(Resource.Id.btn_remove_queue_item)!;
             }
         }
     }

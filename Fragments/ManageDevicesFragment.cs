@@ -3,9 +3,8 @@ using System.Collections.Generic;
 using Android.OS;
 using Android.Views;
 using Android.Widget;
-using AndroidX.Fragment.App;
 using AndroidX.RecyclerView.Widget;
-using Google.Android.Material.Button;
+using SyncDroidAndroid.Helpers;
 using SyncDroidAndroid.Models;
 using SyncDroidAndroid.Services;
 
@@ -16,10 +15,10 @@ public class ManageDevicesFragment : AndroidX.Fragment.App.Fragment
     private readonly List<TrustedDevice> _devices = new();
 
     private LinearLayout? _layoutManageRoot;
-    private MaterialButton? _btnBackToSettings;
+    private Button? _btnBackToSettings;
     private TextView? _txtTitle;
     private TextView? _txtDeviceCount;
-    private MaterialButton? _btnRemoveAll;
+    private Button? _btnRemoveAll;
     private TextView? _txtDesc;
     private TextView? _txtEmptyHint;
     private RecyclerView? _recyclerDevices;
@@ -30,10 +29,10 @@ public class ManageDevicesFragment : AndroidX.Fragment.App.Fragment
         var view = inflater.Inflate(Resource.Layout.fragment_manage_devices, container, false)!;
 
         _layoutManageRoot = view.FindViewById<LinearLayout>(Resource.Id.layout_manage_devices_root);
-        _btnBackToSettings = view.FindViewById<MaterialButton>(Resource.Id.btn_back_to_settings);
+        _btnBackToSettings = view.FindViewById<Button>(Resource.Id.btn_back_to_settings);
         _txtTitle = view.FindViewById<TextView>(Resource.Id.txt_manage_devices_title);
         _txtDeviceCount = view.FindViewById<TextView>(Resource.Id.txt_trusted_device_count);
-        _btnRemoveAll = view.FindViewById<MaterialButton>(Resource.Id.btn_remove_all_devices);
+        _btnRemoveAll = view.FindViewById<Button>(Resource.Id.btn_remove_all_devices);
         _txtDesc = view.FindViewById<TextView>(Resource.Id.txt_manage_devices_desc);
         _txtEmptyHint = view.FindViewById<TextView>(Resource.Id.txt_trusted_devices_empty);
         _recyclerDevices = view.FindViewById<RecyclerView>(Resource.Id.recycler_trusted_devices);
@@ -45,6 +44,7 @@ public class ManageDevicesFragment : AndroidX.Fragment.App.Fragment
         });
         _recyclerDevices!.SetLayoutManager(new LinearLayoutManager(Context));
         _recyclerDevices.SetAdapter(_adapter);
+        Sesl6Ui.ConfigureSeslRecyclerView(_recyclerDevices, enableGoToTop: false);
 
         _btnBackToSettings!.Click += (_, _) =>
         {
@@ -156,7 +156,7 @@ public class ManageDevicesFragment : AndroidX.Fragment.App.Fragment
             public TextView Name { get; }
             public TextView DeviceType { get; }
             public TextView Meta { get; }
-            public MaterialButton DeleteBtn { get; }
+            public Button DeleteBtn { get; }
             public EventHandler? CurrentClick { get; set; }
 
             public DeviceViewHolder(View itemView) : base(itemView)
@@ -165,7 +165,7 @@ public class ManageDevicesFragment : AndroidX.Fragment.App.Fragment
                 Name = itemView.FindViewById<TextView>(Resource.Id.txt_trusted_device_name)!;
                 DeviceType = itemView.FindViewById<TextView>(Resource.Id.txt_trusted_device_type)!;
                 Meta = itemView.FindViewById<TextView>(Resource.Id.txt_trusted_device_meta)!;
-                DeleteBtn = itemView.FindViewById<MaterialButton>(Resource.Id.btn_delete_trusted_device)!;
+                DeleteBtn = itemView.FindViewById<Button>(Resource.Id.btn_delete_trusted_device)!;
             }
         }
     }

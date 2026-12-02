@@ -5,7 +5,7 @@
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:padding="8dp">
+    android:padding="10dp">
 
   <ImageView
       android:layout_width="20dp"
@@ -17,16 +17,16 @@
       android:layout_width="wrap_content"
       android:layout_height="wrap_content"
       android:layout_marginStart="6dp"
-      android:background="?attr/colorSecondaryContainer"
-      android:paddingStart="5dp"
-      android:paddingEnd="5dp"
+      android:background="@drawable/bg_oneui_badge"
+      android:fontFamily="monospace"
+      android:paddingStart="6dp"
+      android:paddingEnd="6dp"
       android:paddingTop="1dp"
       android:paddingBottom="1dp"
-      android:fontFamily="monospace"
       android:text="LocalSend"
+      android:textColor="@color/syncdroid_badge_text"
       android:textSize="10sp"
-      android:textStyle="bold"
-      android:textColor="?attr/colorOnSecondaryContainer" />
+      android:textStyle="bold" />
 
   <LinearLayout
       android:layout_width="0dp"
@@ -39,20 +39,21 @@
         android:id="@+id/txt_received_filename"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textStyle="bold"
-        android:textSize="12sp"
+        android:ellipsize="middle"
         android:singleLine="true"
-        android:ellipsize="middle" />
+        android:textColor="@color/syncdroid_text_primary"
+        android:textSize="12sp"
+        android:textStyle="bold" />
 
     <TextView
         android:id="@+id/txt_received_saved_path"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:ellipsize="start"
         android:fontFamily="monospace"
-        android:textSize="10sp"
-        android:textColor="?attr/colorOnSurfaceVariant"
         android:singleLine="true"
-        android:ellipsize="start" />
+        android:textColor="@color/syncdroid_text_secondary"
+        android:textSize="10sp" />
   </LinearLayout>
 
   <TextView
@@ -61,19 +62,20 @@
       android:layout_height="wrap_content"
       android:layout_marginStart="6dp"
       android:fontFamily="monospace"
-      android:textSize="11sp"
-      android:textColor="?attr/colorOnSurfaceVariant" />
+      android:textColor="@color/syncdroid_text_secondary"
+      android:textSize="11sp" />
 
   <TextView
       android:id="@+id/txt_received_status"
       android:layout_width="wrap_content"
       android:layout_height="wrap_content"
       android:layout_marginStart="6dp"
-      android:background="?attr/colorSurfaceVariant"
+      android:background="@drawable/bg_oneui_badge"
       android:paddingStart="6dp"
       android:paddingEnd="6dp"
       android:paddingTop="2dp"
       android:paddingBottom="2dp"
+      android:textColor="@color/syncdroid_badge_text"
       android:textSize="10sp"
       android:textStyle="bold" />
 </LinearLayout>

@@ -5,7 +5,7 @@
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:padding="8dp">
+    android:padding="10dp">
 
   <ImageView
       android:layout_width="22dp"
@@ -23,23 +23,23 @@
         android:id="@+id/txt_peer_name"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textStyle="bold"
-        android:textSize="13sp" />
+        android:textColor="@color/syncdroid_text_primary"
+        android:textSize="13sp"
+        android:textStyle="bold" />
 
     <TextView
         android:id="@+id/txt_peer_endpoint"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:fontFamily="monospace"
-        android:textSize="11sp"
-        android:textColor="?attr/colorOnSurfaceVariant" />
+        android:textColor="@color/syncdroid_text_secondary"
+        android:textSize="11sp" />
   </LinearLayout>
 
-  <com.google.android.material.button.MaterialButton
+  <androidx.appcompat.widget.AppCompatButton
       android:id="@+id/btn_connect_peer"
-      style="@style/Widget.SyncDroid.Button.Tonal.Compact"
+      style="@style/Widget.SyncDroid.OneUI.Button.Tonal.Compact"
       android:layout_width="wrap_content"
       android:layout_height="wrap_content"
-      android:text="Connect"
-      android:textSize="11sp" />
+      android:text="Connect" />
 </LinearLayout>

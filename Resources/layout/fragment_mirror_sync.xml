@@ -1,75 +1,69 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.core.widget.NestedScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true">
+    android:background="@color/syncdroid_canvas_bg"
+    android:fillViewport="true"
+    android:overScrollMode="always"
+    android:scrollbars="vertical">
 
   <LinearLayout
       android:id="@+id/layout_mirror_root"
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
       android:orientation="vertical"
-      android:padding="12dp">
+      android:paddingBottom="16dp">
 
     <!-- Storage Permission Warning Banner -->
-    <com.google.android.material.card.MaterialCardView
+    <LinearLayout
         android:id="@+id/card_permission_banner"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
         android:layout_marginBottom="10dp"
-        android:visibility="gone"
-        app:cardCornerRadius="12dp"
-        app:cardElevation="0dp"
-        app:strokeWidth="1dp"
-        app:strokeColor="?attr/colorError"
-        app:cardBackgroundColor="?attr/colorErrorContainer">
+        android:background="@drawable/bg_oneui_error_banner"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="14dp"
+        android:visibility="gone">
 
       <LinearLayout
-          android:layout_width="match_parent"
+          android:layout_width="0dp"
           android:layout_height="wrap_content"
-          android:gravity="center_vertical"
-          android:orientation="horizontal"
-          android:padding="12dp">
+          android:layout_weight="1"
+          android:orientation="vertical">
 
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
-
-          <TextView
-              android:id="@+id/txt_perm_banner_title"
-              android:layout_width="wrap_content"
-              android:layout_height="wrap_content"
-              android:text="All Files Access Required"
-              android:textStyle="bold"
-              android:textSize="13sp"
-              android:textColor="?attr/colorOnErrorContainer" />
-
-          <TextView
-              android:id="@+id/txt_perm_banner_desc"
-              android:layout_width="wrap_content"
-              android:layout_height="wrap_content"
-              android:layout_marginTop="2dp"
-              android:text="Grant MANAGE_EXTERNAL_STORAGE to sync folders across /storage/emulated/0."
-              android:textSize="11sp"
-              android:textColor="?attr/colorOnErrorContainer" />
-        </LinearLayout>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_grant_perm_banner"
-            style="@style/Widget.Material3.Button.TonalButton"
+        <TextView
+            android:id="@+id/txt_perm_banner_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:text="Grant"
+            android:text="All Files Access Required"
+            android:textColor="@color/syncdroid_error_text"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/txt_perm_banner_desc"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="Grant MANAGE_EXTERNAL_STORAGE to sync folders across /storage/emulated/0."
+            android:textColor="@color/syncdroid_text_secondary"
             android:textSize="12sp" />
       </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
 
-    <!-- Adaptive Columns Container (Vertical on Compact, Horizontal Two-Pane on Medium/Expanded/Foldable) -->
+      <androidx.appcompat.widget.AppCompatButton
+          android:id="@+id/btn_grant_perm_banner"
+          style="@style/Widget.SyncDroid.OneUI.Button.Tonal.Compact"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:layout_marginStart="10dp"
+          android:text="Grant" />
+    </LinearLayout>
+
+    <!-- Adaptive Columns Container -->
     <LinearLayout
         android:id="@+id/layout_mirror_columns"
         android:layout_width="match_parent"
@@ -82,446 +76,422 @@
           android:layout_height="wrap_content"
           android:orientation="vertical">
 
-        <!-- Direction & Sync Mode Card -->
-        <com.google.android.material.card.MaterialCardView
+        <!-- Section 1: Direction & Sync Mode -->
+        <dev.oneuiproject.oneui.widget.RoundedLinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
-            app:cardCornerRadius="14dp"
-            app:cardElevation="0dp"
-            app:strokeWidth="1dp"
-            app:strokeColor="?attr/colorOutlineVariant">
+            android:layout_marginBottom="12dp"
+            android:background="@color/syncdroid_card_bg"
+            android:orientation="vertical"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="14dp">
 
-          <LinearLayout
+          <RadioGroup
+              android:id="@+id/toggle_direction"
               android:layout_width="match_parent"
               android:layout_height="wrap_content"
-              android:orientation="vertical"
-              android:padding="12dp">
+              android:background="@drawable/bg_oneui_segment_track"
+              android:orientation="horizontal"
+              android:padding="4dp">
 
-            <com.google.android.material.button.MaterialButtonToggleGroup
-                android:id="@+id/toggle_direction"
-                android:layout_width="match_parent"
+            <androidx.appcompat.widget.AppCompatRadioButton
+                android:id="@+id/btn_dir_pc_to_android"
+                style="@style/Widget.SyncDroid.OneUI.SegmentButton"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                app:singleSelection="true"
-                app:selectionRequired="true"
-                app:checkedButton="@+id/btn_dir_pc_to_android">
-
-              <com.google.android.material.button.MaterialButton
-                  android:id="@+id/btn_dir_pc_to_android"
-                  style="@style/Widget.SyncDroid.Button.Toggle"
-                  android:layout_width="0dp"
-                  android:layout_height="wrap_content"
-                  android:layout_weight="1"
-                  android:text="Pull (/MIR mode)"
-                  android:textSize="12sp" />
-
-              <com.google.android.material.button.MaterialButton
-                  android:id="@+id/btn_dir_android_to_pc"
-                  style="@style/Widget.SyncDroid.Button.Toggle"
-                  android:layout_width="0dp"
-                  android:layout_height="wrap_content"
-                  android:layout_weight="1"
-                  android:text="Push (/MIR mode)"
-                  android:textSize="12sp" />
-            </com.google.android.material.button.MaterialButtonToggleGroup>
-
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/switch_mir_mode"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_weight="1"
                 android:checked="true"
-                android:text="Mirror Mode — Delete extra files in target"
-                android:textSize="12sp" />
+                android:text="Pull (/MIR mode)" />
 
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/switch_keep_source_folder"
+            <androidx.appcompat.widget.AppCompatRadioButton
+                android:id="@+id/btn_dir_android_to_pc"
+                style="@style/Widget.SyncDroid.OneUI.SegmentButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Push (/MIR mode)" />
+          </RadioGroup>
+
+          <androidx.appcompat.widget.SwitchCompat
+              android:id="@+id/switch_mir_mode"
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:layout_marginTop="12dp"
+              android:minHeight="44dp"
+              android:checked="true"
+              android:text="Mirror Mode — Delete extra files in target"
+              android:textColor="@color/syncdroid_text_primary"
+              android:textSize="14sp" />
+
+          <View
+              android:layout_width="match_parent"
+              android:layout_height="@dimen/sesl_list_divider_height"
+              android:layout_marginTop="4dp"
+              android:layout_marginBottom="4dp"
+              android:background="@color/oui_list_divider_color" />
+
+          <androidx.appcompat.widget.SwitchCompat
+              android:id="@+id/switch_keep_source_folder"
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:minHeight="44dp"
+              android:checked="false"
+              android:text="Keep source folder — put source folder inside target"
+              android:textColor="@color/syncdroid_text_primary"
+              android:textSize="14sp" />
+
+          <TextView
+              android:id="@+id/txt_keep_source_folder_hint"
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:layout_marginTop="2dp"
+              android:text="Off: contents of the source folder go directly into the target directory"
+              android:textColor="@color/syncdroid_text_secondary"
+              android:textSize="12sp" />
+        </dev.oneuiproject.oneui.widget.RoundedLinearLayout>
+
+        <!-- Section 2: Path Configuration -->
+        <dev.oneuiproject.oneui.widget.RoundedLinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:background="@color/syncdroid_card_bg"
+            android:orientation="vertical"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
+            android:paddingTop="16dp"
+            android:paddingBottom="16dp">
+
+          <LinearLayout
+              android:id="@+id/layout_paths_container"
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:orientation="vertical">
+
+            <!-- PC Path Section -->
+            <LinearLayout
+                android:id="@+id/panel_pc_path"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:checked="false"
-                android:text="Keep source folder — put source folder inside target (e.g. C:/aac → target/aac)"
-                android:textSize="12sp" />
+                android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/txt_keep_source_folder_hint"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="48dp"
-                android:text="Off: contents of the source folder go directly into the target directory"
-                android:textColor="?android:attr/textColorSecondary"
-                android:textSize="11sp" />
-          </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-    <!-- Card 1: Path Configuration -->
-    <com.google.android.material.card.MaterialCardView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="10dp"
-        app:cardCornerRadius="14dp"
-        app:cardElevation="0dp"
-        app:strokeWidth="1dp"
-        app:strokeColor="?attr/colorOutlineVariant">
-
-      <LinearLayout
-          android:id="@+id/layout_paths_container"
-          android:layout_width="match_parent"
-          android:layout_height="wrap_content"
-          android:orientation="vertical"
-          android:padding="14dp">
-
-        <!-- PC Path Section -->
-        <LinearLayout
-            android:id="@+id/panel_pc_path"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-          <LinearLayout
-              android:layout_width="match_parent"
-              android:layout_height="wrap_content"
-              android:gravity="center_vertical"
-              android:orientation="horizontal">
-
-            <ImageView
-                android:layout_width="18dp"
-                android:layout_height="18dp"
-                android:src="@drawable/ic_computer" />
-
-            <TextView
-                android:id="@+id/txt_pc_dir_label"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:text="Target Device Directory"
-                android:textStyle="bold"
-                android:textSize="13sp" />
-
-            <TextView
-                android:id="@+id/badge_pc_role"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:background="?attr/colorSecondaryContainer"
-                android:paddingStart="6dp"
-                android:paddingEnd="6dp"
-                android:paddingTop="2dp"
-                android:paddingBottom="2dp"
-                android:text="SOURCE"
-                android:textSize="10sp"
-                android:textStyle="bold"
-                android:textColor="?attr/colorOnSecondaryContainer" />
-          </LinearLayout>
-
-          <LinearLayout
-              android:layout_width="match_parent"
-              android:layout_height="wrap_content"
-              android:layout_marginTop="6dp"
-              android:gravity="center_vertical"
-              android:orientation="horizontal">
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/til_pc_path"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1">
-
-              <com.google.android.material.textfield.MaterialAutoCompleteTextView
-                  android:id="@+id/input_pc_path"
+              <LinearLayout
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
-                  android:inputType="textUri"
-                  android:hint="/storage/emulated/0/MyFolder or D:\MyFolder"
-                  android:textSize="13sp"
-                  android:paddingTop="10dp"
-                  android:paddingBottom="10dp" />
-            </com.google.android.material.textfield.TextInputLayout>
+                  android:gravity="center_vertical"
+                  android:orientation="horizontal">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_browse_pc"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:text="Browse..."
-                android:textSize="12sp" />
-          </LinearLayout>
-        </LinearLayout>
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/ic_computer" />
 
-        <!-- Direction Banner Divider -->
-        <LinearLayout
-            android:id="@+id/panel_direction_divider"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:layout_marginBottom="10dp"
-            android:gravity="center"
-            android:orientation="horizontal">
+                <TextView
+                    android:id="@+id/txt_pc_dir_label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="Target Device Directory"
+                    android:textColor="@color/syncdroid_text_primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
 
-          <View
-              android:layout_width="0dp"
-              android:layout_height="1dp"
-              android:layout_weight="1"
-              android:background="?attr/colorOutlineVariant" />
+                <TextView
+                    android:id="@+id/badge_pc_role"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_oneui_badge"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp"
+                    android:paddingTop="2dp"
+                    android:paddingBottom="2dp"
+                    android:text="SOURCE"
+                    android:textColor="@color/syncdroid_badge_text"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+              </LinearLayout>
 
-          <TextView
-              android:id="@+id/txt_mirror_banner"
-              android:layout_width="wrap_content"
-              android:layout_height="wrap_content"
-              android:layout_marginStart="10dp"
-              android:layout_marginEnd="10dp"
-              android:background="?attr/colorSurfaceVariant"
-              android:paddingStart="10dp"
-              android:paddingEnd="10dp"
-              android:paddingTop="3dp"
-              android:paddingBottom="3dp"
-              android:text="▼  MIRROR SYNC (/MIR)  ▼"
-              android:textSize="11sp"
-              android:textStyle="bold"
-              android:textColor="?attr/colorPrimary" />
-
-          <View
-              android:layout_width="0dp"
-              android:layout_height="1dp"
-              android:layout_weight="1"
-              android:background="?attr/colorOutlineVariant" />
-        </LinearLayout>
-
-        <!-- Android Path Section -->
-        <LinearLayout
-            android:id="@+id/panel_android_path"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-          <LinearLayout
-              android:layout_width="match_parent"
-              android:layout_height="wrap_content"
-              android:gravity="center_vertical"
-              android:orientation="horizontal">
-
-            <ImageView
-                android:layout_width="18dp"
-                android:layout_height="18dp"
-                android:src="@drawable/ic_phone_android" />
-
-            <TextView
-                android:id="@+id/txt_android_dir_label"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:text="Android Device Directory"
-                android:textStyle="bold"
-                android:textSize="13sp" />
-
-            <TextView
-                android:id="@+id/badge_android_role"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:background="?attr/colorSecondaryContainer"
-                android:paddingStart="6dp"
-                android:paddingEnd="6dp"
-                android:paddingTop="2dp"
-                android:paddingBottom="2dp"
-                android:text="TARGET"
-                android:textSize="10sp"
-                android:textStyle="bold"
-                android:textColor="?attr/colorOnSecondaryContainer" />
-          </LinearLayout>
-
-          <LinearLayout
-              android:layout_width="match_parent"
-              android:layout_height="wrap_content"
-              android:layout_marginTop="6dp"
-              android:gravity="center_vertical"
-              android:orientation="horizontal">
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/til_android_path"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1">
-
-              <com.google.android.material.textfield.MaterialAutoCompleteTextView
-                  android:id="@+id/input_android_path"
+              <LinearLayout
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
-                  android:inputType="textUri"
-                  android:textSize="13sp"
-                  android:paddingTop="10dp"
-                  android:paddingBottom="10dp" />
-            </com.google.android.material.textfield.TextInputLayout>
+                  android:layout_marginTop="8dp"
+                  android:gravity="center_vertical"
+                  android:orientation="horizontal">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_browse_android"
-                style="@style/Widget.Material3.Button.TonalButton"
+                <androidx.appcompat.widget.AppCompatAutoCompleteTextView
+                    android:id="@+id/input_pc_path"
+                    style="@style/Widget.SyncDroid.OneUI.Input"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:completionThreshold="1"
+                    android:hint="/storage/emulated/0/MyFolder or D:\MyFolder"
+                    android:inputType="textUri"
+                    android:singleLine="true" />
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btn_browse_pc"
+                    style="@style/Widget.SyncDroid.OneUI.Button.Tonal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="Browse..." />
+              </LinearLayout>
+            </LinearLayout>
+
+            <!-- Direction Banner Divider -->
+            <LinearLayout
+                android:id="@+id/panel_direction_divider"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:layout_marginBottom="12dp"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+              <View
+                  android:layout_width="0dp"
+                  android:layout_height="@dimen/sesl_list_divider_height"
+                  android:layout_weight="1"
+                  android:background="@color/oui_list_divider_color" />
+
+              <TextView
+                  android:id="@+id/txt_mirror_banner"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:layout_marginStart="10dp"
+                  android:layout_marginEnd="10dp"
+                  android:background="@drawable/bg_oneui_subtle_box"
+                  android:paddingStart="12dp"
+                  android:paddingEnd="12dp"
+                  android:paddingTop="4dp"
+                  android:paddingBottom="4dp"
+                  android:text="▼  MIRROR SYNC (/MIR)  ▼"
+                  android:textColor="?attr/colorPrimary"
+                  android:textSize="11sp"
+                  android:textStyle="bold" />
+
+              <View
+                  android:layout_width="0dp"
+                  android:layout_height="@dimen/sesl_list_divider_height"
+                  android:layout_weight="1"
+                  android:background="@color/oui_list_divider_color" />
+            </LinearLayout>
+
+            <!-- Android Path Section -->
+            <LinearLayout
+                android:id="@+id/panel_android_path"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+              <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:gravity="center_vertical"
+                  android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/ic_phone_android" />
+
+                <TextView
+                    android:id="@+id/txt_android_dir_label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="Android Device Directory"
+                    android:textColor="@color/syncdroid_text_primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/badge_android_role"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_oneui_badge"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp"
+                    android:paddingTop="2dp"
+                    android:paddingBottom="2dp"
+                    android:text="TARGET"
+                    android:textColor="@color/syncdroid_badge_text"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+              </LinearLayout>
+
+              <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:layout_marginTop="8dp"
+                  android:gravity="center_vertical"
+                  android:orientation="horizontal">
+
+                <androidx.appcompat.widget.AppCompatAutoCompleteTextView
+                    android:id="@+id/input_android_path"
+                    style="@style/Widget.SyncDroid.OneUI.Input"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:completionThreshold="1"
+                    android:inputType="textUri"
+                    android:singleLine="true" />
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btn_browse_android"
+                    style="@style/Widget.SyncDroid.OneUI.Button.Tonal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="Browse..." />
+              </LinearLayout>
+            </LinearLayout>
+          </LinearLayout>
+        </dev.oneuiproject.oneui.widget.RoundedLinearLayout>
+
+        <!-- Section 3: Sync Controls & Progress -->
+        <dev.oneuiproject.oneui.widget.RoundedLinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:background="@color/syncdroid_card_bg"
+            android:orientation="vertical"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
+            android:paddingTop="16dp"
+            android:paddingBottom="16dp">
+
+          <LinearLayout
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:gravity="center_vertical"
+              android:orientation="horizontal">
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btn_start_sync"
+                style="@style/Widget.SyncDroid.OneUI.Button.Primary"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Start Sync" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btn_cancel_sync"
+                style="@style/Widget.SyncDroid.OneUI.Button.Outline"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:text="Cancel" />
+          </LinearLayout>
+
+          <LinearLayout
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:layout_marginTop="12dp"
+              android:gravity="center_vertical"
+              android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/txt_sync_status"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Ready"
+                android:textColor="@color/syncdroid_text_secondary"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/txt_sync_percent"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
-                android:text="Browse..."
-                android:textSize="12sp" />
+                android:background="@drawable/bg_oneui_badge"
+                android:fontFamily="monospace"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp"
+                android:text="0%"
+                android:textColor="@color/syncdroid_badge_text"
+                android:textSize="12sp"
+                android:textStyle="bold" />
           </LinearLayout>
-        </LinearLayout>
 
-      </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
-
-    <!-- Card 2: Sync Controls & Progress -->
-    <com.google.android.material.card.MaterialCardView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="10dp"
-        app:cardCornerRadius="14dp"
-        app:cardElevation="0dp"
-        app:strokeWidth="1dp"
-        app:strokeColor="?attr/colorOutlineVariant">
-
-      <LinearLayout
-          android:layout_width="match_parent"
-          android:layout_height="wrap_content"
-          android:orientation="vertical"
-          android:padding="14dp">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-          <com.google.android.material.button.MaterialButton
-              android:id="@+id/btn_start_sync"
-              android:layout_width="0dp"
+          <ProgressBar
+              android:id="@+id/progress_sync"
+              style="?android:attr/progressBarStyleHorizontal"
+              android:layout_width="match_parent"
               android:layout_height="wrap_content"
-              android:layout_weight="1"
-              android:text="Start Sync"
-              android:textSize="13sp"
-              app:icon="@drawable/ic_sync"
-              app:iconGravity="textStart" />
-
-          <com.google.android.material.button.MaterialButton
-              android:id="@+id/btn_cancel_sync"
-              style="?attr/materialButtonOutlinedStyle"
-              android:layout_width="wrap_content"
-              android:layout_height="wrap_content"
-              android:layout_marginStart="8dp"
-              android:text="Cancel"
-              android:textSize="13sp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-          <TextView
-              android:id="@+id/txt_sync_status"
-              android:layout_width="0dp"
-              android:layout_height="wrap_content"
-              android:layout_weight="1"
-              android:text="Ready"
-              android:textSize="12sp"
-              android:textStyle="bold"
-              android:textColor="?attr/colorOnSurfaceVariant" />
-
-          <TextView
-              android:id="@+id/txt_sync_percent"
-              android:layout_width="wrap_content"
-              android:layout_height="wrap_content"
-              android:layout_marginStart="6dp"
-              android:background="?attr/colorSecondaryContainer"
-              android:paddingStart="6dp"
-              android:paddingEnd="6dp"
-              android:paddingTop="2dp"
-              android:paddingBottom="2dp"
-              android:fontFamily="monospace"
-              android:text="0%"
-              android:textSize="12sp"
-              android:textStyle="bold"
-              android:textColor="?attr/colorOnSecondaryContainer" />
-        </LinearLayout>
-
-        <com.google.android.material.progressindicator.LinearProgressIndicator
-            android:id="@+id/progress_sync"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:max="100"
-            android:progress="0"
-            app:trackCornerRadius="4dp"
-            app:trackThickness="8dp" />
-      </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
+              android:layout_marginTop="10dp"
+              android:max="100"
+              android:progress="0" />
+        </dev.oneuiproject.oneui.widget.RoundedLinearLayout>
       </LinearLayout>
 
+      <!-- Right Pane: Activity Logs -->
       <LinearLayout
           android:id="@+id/pane_mirror_right"
           android:layout_width="match_parent"
           android:layout_height="wrap_content"
           android:orientation="vertical">
 
-        <!-- Card 3: Activity Logs -->
-        <com.google.android.material.card.MaterialCardView
+        <dev.oneuiproject.oneui.widget.RoundedLinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardCornerRadius="14dp"
-            app:cardElevation="0dp"
-            app:strokeWidth="1dp"
-            app:strokeColor="?attr/colorOutlineVariant">
+            android:background="@color/syncdroid_card_bg"
+            android:orientation="vertical"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="16dp">
 
           <LinearLayout
               android:layout_width="match_parent"
               android:layout_height="wrap_content"
-              android:orientation="vertical"
-              android:padding="12dp">
+              android:gravity="center_vertical"
+              android:orientation="horizontal">
 
-            <LinearLayout
-                android:layout_width="match_parent"
+            <TextView
+                android:id="@+id/txt_logs_header"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:layout_weight="1"
+                android:text="Activity Logs"
+                android:textColor="@color/syncdroid_text_primary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
 
-              <TextView
-                  android:id="@+id/txt_logs_header"
-                  android:layout_width="0dp"
-                  android:layout_height="wrap_content"
-                  android:layout_weight="1"
-                  android:text="Activity Logs"
-                  android:textStyle="bold"
-                  android:textSize="14sp" />
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btn_clear_logs"
+                style="@style/Widget.SyncDroid.OneUI.Button.Transparent"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Clear" />
 
-              <com.google.android.material.button.MaterialButton
-                  android:id="@+id/btn_clear_logs"
-                  style="@style/Widget.SyncDroid.Button.Text.Compact"
-                  android:layout_width="wrap_content"
-                  android:layout_height="wrap_content"
-                  android:text="Clear"
-                  android:textSize="12sp" />
-
-              <com.google.android.material.button.MaterialButton
-                  android:id="@+id/btn_copy_logs"
-                  style="@style/Widget.SyncDroid.Button.Tonal.Compact"
-                  android:layout_width="wrap_content"
-                  android:layout_height="wrap_content"
-                  android:layout_marginStart="4dp"
-                  android:text="Copy All"
-                  android:textSize="12sp" />
-            </LinearLayout>
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/recycler_logs"
-                android:layout_width="match_parent"
-                android:layout_height="220dp"
-                android:layout_marginTop="6dp"
-                android:background="?attr/colorSurfaceVariant"
-                android:padding="6dp"
-                android:scrollbars="vertical" />
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btn_copy_logs"
+                style="@style/Widget.SyncDroid.OneUI.Button.Tonal.Compact"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:text="Copy All" />
           </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+
+          <androidx.recyclerview.widget.RecyclerView
+              android:id="@+id/recycler_logs"
+              android:layout_width="match_parent"
+              android:layout_height="220dp"
+              android:layout_marginTop="10dp"
+              android:background="@drawable/bg_oneui_subtle_box"
+              android:padding="8dp"
+              android:scrollbars="vertical" />
+        </dev.oneuiproject.oneui.widget.RoundedLinearLayout>
       </LinearLayout>
     </LinearLayout>
 
