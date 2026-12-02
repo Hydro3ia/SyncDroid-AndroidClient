@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: read
+  packages: read
 
 concurrency:
   group: android-build-${{ github.ref }}
@@ -68,6 +69,45 @@ jobs:
       - name: Restore
         run: dotnet restore "$PROJECT"
 
+      - name: Fetch SESL6 Maven AARs
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SESL6_DIR: ${{ runner.temp }}/sesl6-maven
+        run: |
+          set -euo pipefail
+          fetch_aar() {
+            local repo="$1"
+            local relpath="$2"
+            local dest="$SESL6_DIR/$relpath"
+            mkdir -p "$(dirname "$dest")"
+            local encoded="${relpath//+/%2B}"
+            if ! curl -fsSL -u "x-access-token:${GH_TOKEN}" "https://maven.pkg.github.com/tribalfs/${repo}/${encoded}" -o "$dest"; then
+              curl -fsSL -u "x-access-token:${GH_TOKEN}" "https://maven.pkg.github.com/tribalfs/${repo}/${relpath}" -o "$dest"
+            fi
+            test -s "$dest"
+          }
+
+          fetch_aar "oneui-design" "io/github/tribalfs/oneui-design/0.6.3+oneui6/oneui-design-0.6.3+oneui6.aar"
+          fetch_aar "sesl-material-components-android" "sesl/com/google/android/material/material/1.12.0+1.0.23-sesl6+rev3/material-1.12.0+1.0.23-sesl6+rev3.aar"
+          fetch_aar "sesl-androidx" "sesl/androidx/appcompat/appcompat/1.7.0+1.0.34-sesl6+rev8/appcompat-1.7.0+1.0.34-sesl6+rev8.aar"
+          fetch_aar "sesl-androidx" "sesl/androidx/core/core/1.15.0+1.0.11-sesl6+rev0/core-1.15.0+1.0.11-sesl6+rev0.aar"
+          fetch_aar "sesl-androidx" "sesl/androidx/core/core-ktx/1.15.0+1.0.0-sesl6+rev0/core-ktx-1.15.0+1.0.0-sesl6+rev0.aar"
+          fetch_aar "sesl-androidx" "sesl/androidx/customview/customview/1.2.0-alpha02+1.0.1-sesl6+rev0/customview-1.2.0-alpha02+1.0.1-sesl6+rev0.aar"
+          fetch_aar "sesl-androidx" "sesl/androidx/coordinatorlayout/coordinatorlayout/1.3.0-alpha03+1.0.0-sesl6+rev0/coordinatorlayout-1.3.0-alpha03+1.0.0-sesl6+rev0.aar"
+          fetch_aar "sesl-androidx" "sesl/androidx/drawerlayout/drawerlayout/1.2.0+1.0.1-sesl6+rev3/drawerlayout-1.2.0+1.0.1-sesl6+rev3.aar"
+          fetch_aar "sesl-androidx" "sesl/androidx/fragment/fragment/1.8.6+1.0.0-sesl6+rev0/fragment-1.8.6+1.0.0-sesl6+rev0.aar"
+          fetch_aar "sesl-androidx" "sesl/androidx/recyclerview/recyclerview/1.4.0+1.0.21-sesl6+rev0/recyclerview-1.4.0+1.0.21-sesl6+rev0.aar"
+          fetch_aar "sesl-androidx" "sesl/androidx/viewpager/viewpager/1.1.0-rc01+1.0.0-sesl6+rev0/viewpager-1.1.0-rc01+1.0.0-sesl6+rev0.aar"
+          fetch_aar "sesl-androidx" "sesl/androidx/viewpager2/viewpager2/1.1.0+1.0.0-sesl6+rev0/viewpager2-1.1.0+1.0.0-sesl6+rev0.aar"
+          fetch_aar "sesl-androidx" "sesl/androidx/slidingpanelayout/slidingpanelayout/1.2.0+1.0.2-sesl6+rev7/slidingpanelayout-1.2.0+1.0.2-sesl6+rev7.aar"
+          fetch_aar "sesl-androidx" "sesl/androidx/swiperefreshlayout/swiperefreshlayout/1.2.0-alpha01+1.0.0-sesl6+rev0/swiperefreshlayout-1.2.0-alpha01+1.0.0-sesl6+rev0.aar"
+          fetch_aar "sesl-androidx" "sesl/androidx/preference/preference/1.2.1+1.0.4-sesl6+rev3/preference-1.2.1+1.0.4-sesl6+rev3.aar"
+          fetch_aar "sesl-androidx" "sesl/androidx/indexscroll/indexscroll/1.0.3+1.0.3-sesl6+rev5/indexscroll-1.0.3+1.0.3-sesl6+rev5.aar"
+          fetch_aar "sesl-androidx" "sesl/androidx/picker/picker-basic/1.0.17+1.0.17-sesl6+rev2/picker-basic-1.0.17+1.0.17-sesl6+rev2.aar"
+          fetch_aar "sesl-androidx" "sesl/androidx/apppickerview/apppickerview/1.0.1+1.0.1-sesl6+rev3/apppickerview-1.0.1+1.0.1-sesl6+rev3.aar"
+          echo "Fetched $(find "$SESL6_DIR" -name '*.aar' | wc -l) SESL6 AARs."
+
       - name: Decode release keystore
         if: matrix.configuration == 'Release' && env.ANDROID_KEYSTORE_BASE64 != ''
         run: echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.keystore"
@@ -76,6 +116,7 @@ jobs:
         shell: bash
         env:
           KEYSTORE_FILE: ${{ runner.temp }}/release.keystore
+          SESL6_DIR: ${{ runner.temp }}/sesl6-maven
         run: |
           signing_args=()
           if [ "${{ matrix.configuration }}" = "Release" ] && [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
@@ -94,6 +135,7 @@ jobs:
             --no-restore \
             -p:JavaSdkDirectory="$JAVA_HOME" \
             -p:AndroidSdkDirectory="${ANDROID_SDK_ROOT:-$ANDROID_HOME}" \
+            -p:Sesl6MavenRepo="$SESL6_DIR" \
             "${signing_args[@]}"
 
       - name: Verify APK signature
